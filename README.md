@@ -2,16 +2,16 @@
 
 <p align="center"><a href="https://taiigris.github.io/tonetrace/"><b>Website</b></a> · <a href="https://github.com/taiigris/tonetrace/releases/latest"><b>Download</b></a></p>
 
-**Tonetrace** is a macOS VST3 effect that turns a whole song into MIDI: drop an audio file on it (or record the track), and the MuScriptor model transcribes every instrument - drums included - while you can already play the song and watch the notes appear. Drag the result into your DAW as one MIDI track per instrument. Choose the model size (small, medium, large) and exactly which of its 35 instruments you want. The layout follows NeuralNote. Everything below is in German.
+**Tonetrace** is a VST3 effect for macOS and Windows that turns a whole song into MIDI: drop an audio file on it (or record the track), and the MuScriptor model transcribes every instrument - drums included - while you can already play the song and watch the notes appear. Drag the result into your DAW as one MIDI track per instrument. Choose the model size (small, medium, large) and exactly which of its 35 instruments you want. The layout follows NeuralNote. Everything below is in German.
 
-Tonetrace 5.2: Song ins Fenster ziehen oder aufnehmen, alle Instrumente werden erkannt und getrennt, die Noten erscheinen Schritt für Schritt in der Piano Roll, Wiedergabe geht sofort, Export als MIDI mit einer Spur pro Instrument, die Instrumente bleiben dabei erhalten. Modellgröße (Small, Medium, Large) und Instrumente (35 einzeln wählbar) bestimmst du selbst.
+Tonetrace 5.2 für macOS und Windows: Song ins Fenster ziehen oder aufnehmen, alle Instrumente werden erkannt und getrennt, die Noten erscheinen Schritt für Schritt in der Piano Roll, Wiedergabe geht sofort, Export als MIDI mit einer Spur pro Instrument, die Instrumente bleiben dabei erhalten. Modellgröße (Small, Medium, Large) und Instrumente (35 einzeln wählbar) bestimmst du selbst.
 
 ![Tonetrace](docs/screenshot.png)
 
 ## Features
 
-- **Ganzer Song statt Aufnahme**: eine Audiodatei (wav, aiff, mp3, m4a, flac, caf; bis 10 min) ins Fenster ziehen oder **Open song…** – oder wie bisher **●** drücken und die Spur im Host abspielen (bis 2 min).
-- **Eine Erkennung**: MuScriptor (Transformer von Kyutai/Mirelo, über muscriptor.cpp lokal auf der GPU) transkribiert den ganzen Mix mit allen Instrumenten **inklusive Drums** (GM-Drum-Noten). Classic- und Neural-Engine, Spektrogramm und Noten-Zeichnen sind entfallen.
+- **Ganzer Song statt Aufnahme**: eine Audiodatei (wav, aiff, mp3, m4a, flac, unter macOS auch caf; bis 10 min) ins Fenster ziehen oder **Open song…** – oder wie bisher **●** drücken und die Spur im Host abspielen (bis 2 min).
+- **Eine Erkennung**: MuScriptor (Transformer von Kyutai/Mirelo, über muscriptor.cpp lokal auf der GPU: Metal auf dem Mac, Vulkan unter Windows) transkribiert den ganzen Mix mit allen Instrumenten **inklusive Drums** (GM-Drum-Noten). Classic- und Neural-Engine, Spektrogramm und Noten-Zeichnen sind entfallen.
 - **Schritt für Schritt**: das Modell arbeitet in 5-s-Abschnitten; jeder fertige Abschnitt trägt seine Noten sofort in die Piano Roll ein. Der noch nicht analysierte Teil ist abgedunkelt („Transcribing…“), die Wellenform zeigt ihn gedimmt, die Statuszeile den Fortschritt.
 - **Wiedergabe während der Analyse**: Play ist aktiv, sobald die Datei dekodiert ist (wenige Sekunden). Gespielt werden das Original und die Noten (eigener Synth, Drums als kleines GM-Kit), Balance mit **ORIG – MIDI**, Lautstärke **VOL**, **MUTE** stummt das Signal der Spur selbst.
 - **Instrumente übersichtlich**: links eine Leiste pro erkanntem Instrument (Farb-Chip, Name, Notenzahl und Tonumfang bzw. „hits · kit map“), **M**/**S**, Fader mit dB-Wert und Pegelanzeige. Jede Instrumentfamilie hat ihre Farbe in der Piano Roll; stumme Instrumente werden gedimmt. Hover über eine Note zeigt Ton und Instrument.
@@ -20,20 +20,34 @@ Tonetrace 5.2: Song ins Fenster ziehen oder aufnehmen, alle Instrumente werden e
   - **Keep only these** (Standard): das Modell hört alles, angezeigt, gespielt und exportiert werden nur die gewählten Instrumente. Exakte Zuordnung, die Änderung wirkt sofort, ohne neue Analyse; „All“ holt alles zurück.
   - **Model listens only for these**: das Modell wird auf die gewählten Instrumente beschränkt (Konditionierung von MuScriptor) und analysiert neu. Holt leise Parts besser heraus, kann aber Noten anderer Instrumente diesen zuschreiben (im Test: nur Bass + Drums → das Gitarrenriff landet im Bass).
   ![Instrumentauswahl](docs/screenshot-instruments.png)
-- **Modell wählen**: Klick auf **MODEL: MEDIUM ▾** in der Kopfzeile: **Small** (209 MB, am schnellsten, gröber), **Medium** (618 MB, empfohlen) oder **Large** (2,7 GB, am genauesten, am langsamsten). Ein geladener Song wird mit dem neuen Modell sofort neu analysiert, die Wiedergabe läuft weiter. Die Wahl gilt für alle Instanzen auf diesem Mac und bleibt gespeichert (`~/Library/Tonetrace/model-size`).
+- **Modell wählen**: Klick auf **MODEL: MEDIUM ▾** in der Kopfzeile: **Small** (209 MB, am schnellsten, gröber), **Medium** (618 MB, empfohlen) oder **Large** (2,7 GB, am genauesten, am langsamsten). Ein geladener Song wird mit dem neuen Modell sofort neu analysiert, die Wiedergabe läuft weiter. Die Wahl gilt für alle Instanzen auf diesem Rechner und bleibt gespeichert (`~/Library/Tonetrace/model-size`, Windows: `%LOCALAPPDATA%\Tonetrace\model-size`).
 - **MIDI-Export**: **Drag MIDI out** (in die Arrangement-Ansicht ziehen) oder **Export MIDI out** (Datei speichern): SMF Typ 1, eine Spur pro hörbarem Instrument, Drums auf Kanal 10, ab Songanfang, Tempo aus **EXPORT TEMPO** (Standard: Host-Tempo). Mute/Solo bestimmen, was exportiert wird.
 - **Instrumente bleiben beim Export erhalten**: jede Spur trägt GM-Bank (Bank Select 0/0), Program Change und den GM-Klangnamen (Instrument-Name-Event, z. B. „Electric Bass (finger)“, „Standard Kit“), die Datei beginnt mit GM System On. Ein GM-fähiger Klangerzeuger in der DAW (z. B. Logic/GarageBand, ein GM-Plug-in oder externer GM-Synth) wählt damit nach dem Import von selbst das richtige Instrument; in Hosts, die Program Changes nicht auswerten (Ableton Live), zeigen Spur- und Instrumentname, welches Instrument hingehört.
-- **Modell-Download**: jede Größe wird beim ersten Gebrauch einmalig von Hugging Face nach `~/Library/Tonetrace/models/` geladen (SHA256-geprüft); der Song ist währenddessen schon abspielbar, die Transkription startet von selbst, sobald das Modell da ist. Das Modellmenü zeigt, welche Größen schon auf dem Mac sind. **Die Modellgewichte sind CC BY-NC 4.0 – nur nicht-kommerzielle Nutzung.**
+- **Modell-Download**: jede Größe wird beim ersten Gebrauch einmalig von Hugging Face nach `~/Library/Tonetrace/models/` (Windows: `%LOCALAPPDATA%\Tonetrace\models`) geladen (SHA256-geprüft); der Song ist währenddessen schon abspielbar, die Transkription startet von selbst, sobald das Modell da ist. Das Modellmenü zeigt, welche Größen schon auf dem Rechner sind. **Die Modellgewichte sind CC BY-NC 4.0 – nur nicht-kommerzielle Nutzung.**
 - **Projekt-State**: alle erkannten Noten mit Instrument, Instrumentauswahl, Mixer, Export-Tempo und Songpfad werden gespeichert; der Song wird beim Öffnen des Projekts wieder von der Datei gelesen (die Noten werden nicht neu berechnet). Eine Aufnahme wird mit ihrem Audio gespeichert (mono, 22 kHz).
 - Kein JUCE; Fremdcode nur das VST3 SDK (Hülle) und muscriptor.cpp + ggml (MIT; beim Build geladen, Commit fest).
 
 ## Systemanforderungen
 
+**macOS**
+
 - macOS 12 oder neuer; die Transkription braucht **Apple Silicon** (auf Intel läuft das Plug-in, meldet aber „needs an Apple Silicon Mac“)
 - VST3-fähiger Host: Ableton Live 12, FL Studio (macOS) und andere VST3-Hosts
 - einmalig Internet für das Modell (Small 209 MB, Medium 618 MB, Large 2,7 GB) und genug Speicher (Modell plus ca. 200 MB für einen 10-Minuten-Song; Large braucht rund 3 GB Arbeitsspeicher)
 
+**Windows**
+
+- Windows 10 oder 11, 64 Bit, VST3-fähiger Host (Ableton Live, FL Studio, Reaper, Cubase, Bitwig, Studio One …)
+- für schnelle Transkription eine Grafikkarte mit Vulkan-Treiber (NVIDIA, AMD, Intel; jeder aktuelle Treiber bringt Vulkan mit). Ohne sie rechnet die CPU, das dauert ein Mehrfaches der Songlänge (dann das Small-Modell wählen)
+- Modell-Download und Speicher wie unter macOS; mp3/m4a/flac brauchen Media Foundation (auf „N“-Editionen das Media Feature Pack), wav und aiff gehen immer
+
 ## Installation
+
+### Windows
+
+`Tonetrace-5.2.0-Windows.zip` ganz entpacken und **`Install.cmd`** doppelklicken (fragt nach Administratorrechten). `Tonetrace.vst3` landet in `C:\Program Files\Common Files\VST3`, dem VST3-Standardordner. Danach in der DAW neu scannen. Entfernen mit **`Uninstall.cmd`**; Modelle (`%LOCALAPPDATA%\Tonetrace\models`) und MIDI-Dateien (`Musik\Tonetrace`) bleiben erhalten.
+
+### macOS
 
 Aus der ZIP `Tonetrace-5.2.0-macOS.zip` (selbst gebaut legt `./build.sh --release-zip` sie nach `dist/`):
 
@@ -72,15 +86,15 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Tonetrace.vst3
 |---|---|
 | Leertaste | Play / Pause |
 | Return | zum Anfang |
-| Cmd+O | Song öffnen |
-| Cmd+E | MIDI exportieren (speichern) |
-| Cmd+Rad / Pinch | Zeit-Zoom |
+| Cmd+O (Windows: Strg+O) | Song öffnen |
+| Cmd+E (Windows: Strg+E) | MIDI exportieren (speichern) |
+| Cmd+Rad / Pinch (Windows: Strg+Rad) | Zeit-Zoom |
 | Rad, Shift+Rad | Zeilen bzw. Zeit scrollen |
-| Option+Rad | Zeilenhöhe |
+| Option+Rad (Windows: Alt+Rad) | Zeilenhöhe |
 
 ## Diagnose und Fehlerbehebung
 
-- **Log:** `~/Library/Logs/Tonetrace/Tonetrace.log` (1 MB x 3 Dateien, nie vom Audio-Thread geschrieben).
+- **Log:** `~/Library/Logs/Tonetrace/Tonetrace.log`, Windows: `%LOCALAPPDATA%\Tonetrace\Logs\Tonetrace.log` (1 MB x 3 Dateien, nie vom Audio-Thread geschrieben). Unter Windows steht dort beim Laden des Modells, ob die GPU (`loaded on NVIDIA …`) oder die CPU arbeitet.
 - **Diagnosepanel:** Knopf rechts oben oder im About-Overlay „Diagnostics“: Version/Build, Host, Sample-Rate, DSP-Last, Overruns, Modellstatus („Transcription model“), Bildrate, letzter Fehler, **Copy report**, **Save report…**, **Open log folder**.
 - **„Transcription unavailable“** in der Statuszeile nennt den Grund (Download fehlgeschlagen, Intel-Mac, Datei beschädigt). Der Song bleibt abspielbar.
 - **Plug-in erscheint nicht:** Scan wiederholen, Quarantäne entfernen (siehe Installation).
@@ -104,12 +118,23 @@ cd ../..
 | `./build.sh --no-install` | Build, Unit-Tests, Transkriptionstest und UI-Test |
 | `./build.sh --release-zip` | wie `./build.sh`, danach `dist/Tonetrace-5.2.0-macOS.zip` |
 
+### Windows (Cross-Build aus WSL)
+
+Gebaut wird unter WSL (oder Linux) mit [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (UCRT, nach `~/opt` entpacken), CMake 3.25+ und Ninja; für die GPU zusätzlich das [Vulkan SDK](https://vulkan.lunarg.com) (`glslc`, Header) und [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) (in das SDK installiert). VST3 SDK wie oben.
+
+```bash
+./build-windows.sh                 # Build, Unit-Tests, Transkriptionstest (GPU), UI-Test, validator, Hosttest, Screenshots
+./build-windows.sh --release-zip   # danach dist/Tonetrace-5.2.0-Windows.zip
+```
+
+Unter WSL laufen die Tests direkt als `.exe` auf Windows; auf reinem Linux wird nur gebaut. Ohne Vulkan SDK entsteht eine reine CPU-Version. Das Plug-in braucht keine DLLs außer denen von Windows: die C++-Laufzeit ist eingebunden, Media Foundation und `vulkan-1.dll` werden erst bei Bedarf geladen.
+
 muscriptor.cpp + ggml werden als arm64-Unterbuild geholt (festes Commit) und per `lipo` mit einem x86_64-Stub vereint. Die Version steht nur in `VERSION`.
 
 ## Projektstruktur
 
 ```
-src/vst3/         VST3: Processor, Controller (Parameter, State), Entry/Factory, NSView-Editor
+src/vst3/         VST3: Processor, Controller (Parameter, State), Entry/Factory, Editor (NSView / HWND)
 src/core/         Kernel: Dokument (Song, Noten, Transkriptionsstand), Jobs (Laden, Transkription), Audio-Thread (Aufnahme,
                   Wiedergabe Original + Noten), State, Mixer, Instrumente, Song-Import, Diagnose, Log
 src/analysis/ml/  MuScriptor: Registry und Notenumwandlung (MuScriptorEngine), Download und Laden (MuScriptorTranscriber.mm),
@@ -118,6 +143,8 @@ src/preview/      Noten-Synth (Töne + GM-Drum-Kit, Pegel pro Instrument), lock-
 src/midi/         MIDI-Writer (SMF Typ 1) und Export-Planer (eine Spur pro Instrument)
 src/state/        State-Codec v6, Editor-Einstellungen
 src/ui/           Cocoa-Oberfläche: Hauptansicht, Instrumentenleisten, Wellenform, Piano Roll, Bedienelemente, About, Diagnose
+src/ui/win/       Windows-Oberfläche: dieselbe Ansicht auf Direct2D/DirectWrite (eigener kleiner View-Baum)
+cmake/            Mac.cmake, Windows.cmake, MuScriptor-Unterbuild, llvm-mingw-Toolchain
 tests/            Unit-Tests (Fake-Decoder und Fake-Modell mit Abschnitten), Demo-Song für die Werkzeuge
 tools/            mstest (echtes Modell), UI-Test, Screenshots, Benchmark, Hosttest, Logo/Icon, Release-Dateien
 ```
@@ -128,7 +155,7 @@ Gemessen mit `tonetrace_bench` (Release, nativ), Details in `docs/PERFORMANCE.md
 
 - Audio-Thread (48 kHz, 64 Frames): Leerlauf 0,01 %, Aufnahme 0,01 %, Song + Noten aller Instrumente 0,3 % im Mittel, Spitze unter 2 % (Ziel: Mittel < 5 %, Spitze < 25 %). Keine Allokation, keine Locks.
 - Speicher: leere Instanz ca. 6 MB, mit einem 10-Minuten-Song ca. 195 MB (plus Modell).
-- Transkription (Medium): ca. ein Drittel der Songlänge auf Apple Silicon (5 min Song in ca. 112 s inkl. Laden des Modells), die Noten kommen alle 5 s Audio. 15-s-Testausschnitt inkl. Laden: Small 2,4 s, Medium 5,7 s, Large 19 s.
+- Transkription (Medium): unter Windows auf einer RTX 3080 (Vulkan) 15-s-Testausschnitt in 6,4 s inkl. Laden des Modells; auf der CPU (Ryzen 7 5800X) etwa 2,5-mal die Songlänge. Auf dem Mac ca. ein Drittel der Songlänge auf Apple Silicon (5 min Song in ca. 112 s inkl. Laden des Modells), die Noten kommen alle 5 s Audio. 15-s-Testausschnitt inkl. Laden: Small 2,4 s, Medium 5,7 s, Large 19 s.
 - Editor: ein ganzes Bild (1280 × 800, 5 Instrumente, Wiedergabe) ca. 4 ms.
 
 ## Bekannte Einschränkungen
@@ -143,6 +170,14 @@ Gemessen mit `tonetrace_bench` (Release, nativ), Details in `docs/PERFORMANCE.md
 - Der Editor funktioniert nur, wenn Processor und Controller im selben Prozess laufen (alle gängigen Mac-Hosts).
 
 ## Changelog
+
+### 5.2.0 für Windows – Tonetrace läuft unter Windows
+
+- **Windows-Version:** VST3 für Windows 10/11 (64 Bit) mit demselben Funktionsumfang wie 5.2.0 auf dem Mac. Die Oberfläche ist ein 1:1-Nachbau auf Direct2D/DirectWrite (Song per Drag & Drop, Drag MIDI out, Dateidialoge, Tooltips, hohe DPI-Werte).
+- **GPU über Vulkan:** die Transkription läuft auf der Grafikkarte (RTX 3080: 15 s Audio in 6,4 s). Ohne Vulkan-Treiber lädt das Plug-in trotzdem und rechnet auf der CPU (Variante für SSE4.2, AVX oder AVX2 wird zur Laufzeit gewählt, Threads begrenzt).
+- **Song-Import:** eigene Leser für wav und aiff, mp3/m4a/flac über Media Foundation; Modell-Download über WinHTTP mit SHA256-Prüfung nach `%LOCALAPPDATA%\Tonetrace`.
+- **Installation:** ZIP mit `Install.cmd` / `Uninstall.cmd` (VST3-Systemordner).
+- **Build und Tests:** `build-windows.sh` (Cross-Build aus WSL mit llvm-mingw) baut und prüft auf Windows: 39 Unit-Tests, Transkriptionstest mit dem echten Modell, UI-Test, Steinberg-validator (47 Tests), Hosttest (auch 200 Editor-Zyklen und 8 parallele Instanzen). Der gemeinsame Kern ist für beide Systeme derselbe.
 
 ### 5.2.0 – Instrumente bleiben beim MIDI-Export erhalten
 

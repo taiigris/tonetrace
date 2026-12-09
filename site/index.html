@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tonetrace: Song to MIDI</title>
-<meta name="description" content="Tonetrace is a free macOS VST3 plug-in that turns a whole song into MIDI. Every instrument, drums included, one MIDI track per instrument. Runs locally on Apple Silicon.">
+<meta name="description" content="Tonetrace is a free VST3 plug-in for macOS and Windows that turns a whole song into MIDI. Every instrument, drums included, one MIDI track per instrument. Runs locally on your GPU.">
 <meta name="theme-color" content="#0E1014">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tonetrace: turn any song into MIDI">
-<meta property="og:description" content="Drop a song, get one MIDI track per instrument. Drums included. Runs locally on your Mac.">
+<meta property="og:description" content="Drop a song, get one MIDI track per instrument. Drums included. Runs locally on your Mac or PC.">
 <meta property="og:image" content="assets/screenshot.png">
 <link rel="icon" type="image/svg+xml" href="assets/tonetrace-mark.svg">
 <link rel="apple-touch-icon" href="assets/icon-256.png">
@@ -276,17 +276,20 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <span class="eyebrow"><b>New in 5.1</b> Pick the model size and exactly which instruments you want</span>
+    <span class="eyebrow"><b>New</b> Tonetrace now runs on Windows, GPU-accelerated</span>
     <h1>Turn any song into <span class="accent">MIDI.</span></h1>
     <p class="lede">Drop a song into Tonetrace and it transcribes every instrument, drums included. Press play while the notes appear, then drag one MIDI track per instrument straight into your DAW.</p>
     <div class="cta">
-      <a class="btn btn-primary btn-lg js-download" href="#download">
+      <a class="btn btn-primary btn-lg js-download-mac" href="#download">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
         Download for macOS
       </a>
-      <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
+      <a class="btn btn-ghost btn-lg js-download-win" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+        Download for Windows
+      </a>
     </div>
-    <p class="fineprint"><span>Free</span><span>VST3 plug-in</span><span>Apple Silicon</span><span>Runs 100% locally</span></p>
+    <p class="fineprint"><span>Free</span><span>VST3 plug-in</span><span>macOS &amp; Windows</span><span>Runs 100% locally</span></p>
 
     <figure class="shot">
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -312,7 +315,7 @@
     <div class="steps">
       <div class="step">
         <h3>Drop a song</h3>
-        <p>Drag a wav, aiff, mp3, m4a, flac or caf file into the window, or hit record and play a track from your session.</p>
+        <p>Drag a wav, aiff, mp3, m4a or flac file (caf too on a Mac) into the window, or hit record and play a track from your session.</p>
       </div>
       <div class="step">
         <h3>Watch it transcribe</h3>
@@ -362,7 +365,7 @@
       <div class="card">
         <div class="ic t-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
         <h3>Private by design</h3>
-        <p>Your audio never leaves your Mac. The model runs on the Apple Silicon GPU; the only download is the model itself.</p>
+        <p>Your audio never leaves your computer. The model runs on your GPU (Apple Silicon, or any Vulkan graphics card on Windows); the only download is the model itself.</p>
       </div>
     </div>
   </div>
@@ -405,7 +408,7 @@
     <div class="section-head">
       <div class="kicker">Models</div>
       <h2>Choose speed or detail</h2>
-      <p>Switch any time from the <em>Model</em> menu. A loaded song is re-analysed straight away while it keeps playing. Each size downloads once and stays on your Mac.</p>
+      <p>Switch any time from the <em>Model</em> menu. A loaded song is re-analysed straight away while it keeps playing. Each size downloads once and stays on your computer.</p>
     </div>
     <div class="models">
       <div class="model">
@@ -445,16 +448,19 @@
     <div class="dl">
       <div>
         <div class="kicker">Download</div>
-        <h2>Get Tonetrace <span class="js-version-short">5.1</span></h2>
-        <p class="dim">Free for non-commercial use. One ZIP with the VST3 plug-in and an install script.</p>
+        <h2>Get Tonetrace <span class="js-version-short">5.2</span></h2>
+        <p class="dim">Free for non-commercial use. One ZIP per system with the VST3 plug-in and an installer.</p>
         <div class="cta left">
-          <a class="btn btn-primary btn-lg js-download" href="#download">
+          <a class="btn btn-primary btn-lg js-download-mac" href="#download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
             Download for macOS
           </a>
-          <a class="btn btn-ghost btn-lg js-releases" href="#download">All versions</a>
+          <a class="btn btn-ghost btn-lg js-download-win" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            Download for Windows
+          </a>
         </div>
-        <p class="meta"><span class="js-version">Version 5.2.0</span> · ZIP · SHA-256 checksum on the release page</p>
+        <p class="meta"><span class="js-version">Version 5.2.0</span> · ZIP · SHA-256 checksums on the <a class="js-releases" href="#download">release page</a></p>
       </div>
       <ul class="req">
         <li>
@@ -462,8 +468,12 @@
           <div><b>macOS 12 or newer, Apple Silicon</b><span>The plug-in loads on Intel Macs, but transcription needs an M-series chip.</span></div>
         </li>
         <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <div><b>Windows 10 or 11, 64-bit</b><span>Fast with any Vulkan graphics card (NVIDIA, AMD, Intel). Without one it runs on the CPU, several times slower.</span></div>
+        </li>
+        <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-          <div><b>A VST3 host</b><span>Ableton Live 12, FL Studio for Mac and other VST3 hosts.</span></div>
+          <div><b>A VST3 host</b><span>Ableton Live, FL Studio, Reaper, Cubase, Bitwig and other VST3 hosts.</span></div>
         </li>
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17a4 4 0 01-.5-8 6 6 0 0111.5 1.5A3.5 3.5 0 0117 17"/><path d="M12 12v8m0 0l-3-3m3 3l3-3"/></svg>
@@ -483,21 +493,23 @@
     <div class="install">
       <div class="step">
         <h3>Unzip and install</h3>
-        <p>The script copies the plug-in to your VST3 folder and signs it locally.</p>
+        <p><b>Windows:</b> extract the ZIP and double-click <code>Install.cmd</code>. It copies the plug-in to <code>C:\Program Files\Common Files\VST3</code> (Windows asks for administrator rights).</p>
+        <p><b>macOS:</b> the script copies the plug-in to your VST3 folder and signs it locally.</p>
         <pre class="code"><code class="js-install">unzip Tonetrace-5.2.0-macOS.zip
 cd Tonetrace-5.2.0
 ./install.sh</code><button class="copy" type="button">Copy</button></pre>
       </div>
       <div class="step">
         <h3>Rescan in your DAW</h3>
-        <p><b>Ableton Live:</b> Settings › Plug-Ins › turn on <em>Use VST3 Plug-In System Folder</em> and rescan.<br><b>FL Studio:</b> Options › Manage plugins › Find plugins.</p>
+        <p><b>Ableton Live:</b> Settings › Plug-Ins › turn on <em>Use VST3 Plug-In System Folder</em> and rescan.<br><b>FL Studio:</b> Options › Manage plugins › Find plugins.<br><b>Reaper, Cubase, Bitwig, Studio One:</b> they find it on their next scan.</p>
       </div>
       <div class="step">
         <h3>Drop it on a track</h3>
         <p>Open the window and drag in a song. The first run downloads the model; the song is already playable meanwhile.</p>
       </div>
     </div>
-    <div class="note"><b>Gatekeeper warning?</b> Tonetrace is signed ad hoc and not notarised by Apple. If macOS blocks it, run:
+    <div class="note"><b>Windows asks whether to run Install.cmd?</b> Files from the internet are marked by Windows; choose <em>More info › Run anyway</em>. The installer only copies the plug-in.</div>
+    <div class="note"><b>Gatekeeper warning on macOS?</b> Tonetrace is signed ad hoc and not notarised by Apple. If macOS blocks it, run:
       <pre class="code"><code>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Tonetrace.vst3</code><button class="copy" type="button">Copy</button></pre>
     </div>
   </div>
@@ -516,7 +528,7 @@ cd Tonetrace-5.2.0
       </details>
       <details>
         <summary>Does my music get uploaded anywhere?</summary>
-        <p>No. Everything runs locally on your Mac. Tonetrace only goes online once per model size to download the weights from Hugging Face.</p>
+        <p>No. Everything runs locally on your computer. Tonetrace only goes online once per model size to download the weights from Hugging Face.</p>
       </details>
       <details>
         <summary>How accurate is it?</summary>
@@ -532,11 +544,15 @@ cd Tonetrace-5.2.0
       </details>
       <details>
         <summary>Which DAWs are supported?</summary>
-        <p>Any VST3 host on macOS, including Ableton Live and FL Studio. AU and AAX versions are not available.</p>
+        <p>Any VST3 host on macOS or Windows, including Ableton Live, FL Studio, Reaper, Cubase and Bitwig. AU and AAX versions are not available.</p>
+      </details>
+      <details>
+        <summary>Do I need a graphics card on Windows?</summary>
+        <p>For speed, yes: with a Vulkan graphics card (any current NVIDIA, AMD or Intel driver) a song takes about a third of its length, like on a Mac. Without one Tonetrace still works on the CPU, but transcribing takes several times the song's length; pick the Small model then. The log tells which one is used.</p>
       </details>
       <details>
         <summary>How do I uninstall it?</summary>
-        <p>Run <code>./uninstall.sh</code> from the ZIP. Models and settings live in <code>~/Library/Tonetrace</code>; delete that folder to remove them too.</p>
+        <p><b>Windows:</b> double-click <code>Uninstall.cmd</code>; models and settings live in <code>%LOCALAPPDATA%\Tonetrace</code>. <b>macOS:</b> run <code>./uninstall.sh</code> from the ZIP; models and settings live in <code>~/Library/Tonetrace</code>. Delete that folder to remove them too.</p>
       </details>
     </div>
   </div>
@@ -546,12 +562,12 @@ cd Tonetrace-5.2.0
   <div class="wrap">
     <div>
       <img src="assets/tonetrace-wordmark.svg" alt="Tonetrace" width="159" height="18">
-      <p>Song to MIDI for your Mac.</p>
+      <p>Song to MIDI for Mac and Windows.</p>
       <p><a class="js-source" href="https://github.com/taiigris/tonetrace">Source code on GitHub</a></p>
     </div>
     <div>
       <p>Tonetrace is open source under the MIT license. Transcription by the MuScriptor model (Kyutai and Mirelo), weights licensed CC BY-NC 4.0, running through muscriptor.cpp and ggml (MIT).</p>
-      <p>VST is a registered trademark of Steinberg Media Technologies GmbH. macOS and Apple Silicon are trademarks of Apple Inc. All other trademarks belong to their owners.</p>
+      <p>VST is a registered trademark of Steinberg Media Technologies GmbH. macOS and Apple Silicon are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Vulkan is a registered trademark of the Khronos Group. All other trademarks belong to their owners.</p>
       <p>This site uses no cookies, no tracking and no external fonts or scripts.</p>
     </div>
   </div>
@@ -565,20 +581,34 @@ cd Tonetrace-5.2.0
   };
   const COPIED_RESET_MS = 1600;
 
-  const releaseFile = `Tonetrace-${RELEASE.version}-macOS.zip`;
-  const downloadUrl = `https://github.com/${RELEASE.repo}/releases/download/v${RELEASE.version}/${releaseFile}`;
+  const macFile = `Tonetrace-${RELEASE.version}-macOS.zip`;
+  const winFile = `Tonetrace-${RELEASE.version}-Windows.zip`;
+  const fileUrl = (file) => `https://github.com/${RELEASE.repo}/releases/download/v${RELEASE.version}/${file}`;
   const releasesUrl = `https://github.com/${RELEASE.repo}/releases`;
   const shortVersion = RELEASE.version.split(".").slice(0, 2).join(".");
 
   const setAll = (selector, apply) => document.querySelectorAll(selector).forEach(apply);
-  setAll(".js-download", (link) => { link.href = downloadUrl; });
+  setAll(".js-download-mac", (link) => { link.href = fileUrl(macFile); });
+  setAll(".js-download-win", (link) => { link.href = fileUrl(winFile); });
   setAll(".js-releases", (link) => { link.href = releasesUrl; });
   setAll(".js-source", (link) => { link.href = `https://github.com/${RELEASE.repo}`; });
   setAll(".js-version", (el) => { el.textContent = `Version ${RELEASE.version}`; });
   setAll(".js-version-short", (el) => { el.textContent = shortVersion; });
   setAll(".js-install", (el) => {
-    el.textContent = `unzip ${releaseFile}\ncd Tonetrace-${RELEASE.version}\n./install.sh`;
+    el.textContent = `unzip ${macFile}\ncd Tonetrace-${RELEASE.version}\n./install.sh`;
   });
+
+  // Visitors on Windows get the Windows download as the main button (and first).
+  if (/Windows/i.test(navigator.userAgent)) {
+    setAll(".js-download-win", (link) => {
+      const mac = link.parentElement.querySelector(".js-download-mac");
+      link.classList.replace("btn-ghost", "btn-primary");
+      if (mac) {
+        mac.classList.replace("btn-primary", "btn-ghost");
+        link.parentElement.insertBefore(link, mac);
+      }
+    });
+  }
 
   setAll(".code .copy", (button) => {
     button.addEventListener("click", async () => {

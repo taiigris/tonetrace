@@ -18,19 +18,22 @@ One-time setup: repo Settings → Pages → Source: **GitHub Actions**.
 
 ## Release a download
 
-1. Build: `./build.sh --release-zip` (creates `dist/Tonetrace-<version>-macOS.zip`).
-2. On GitHub: Releases → *Draft a new release*, tag `v<version>` (e.g. `v5.1.0`),
-   attach the ZIP and paste its checksum (`shasum -a 256 dist/Tonetrace-*.zip`) into the notes.
+1. Build both ZIPs:
+   - macOS: `./build.sh --release-zip` (creates `dist/Tonetrace-<version>-macOS.zip`)
+   - Windows (from WSL): `./build-windows.sh --release-zip` (creates `dist/Tonetrace-<version>-Windows.zip`)
+2. On GitHub: Releases → *Draft a new release* (or edit the existing one), tag `v<version>` (e.g. `v5.2.0`),
+   attach both ZIPs and paste their checksums (`sha256sum dist/Tonetrace-*.zip`) into the notes.
 3. Update `RELEASE.version` at the bottom of `index.html` and push.
    The download buttons, version labels and install commands follow it.
 
-The download link has the form
-`https://github.com/taiigris/tonetrace/releases/download/v<version>/Tonetrace-<version>-macOS.zip`,
-so the tag and file name must match exactly.
+The download links have the form
+`https://github.com/taiigris/tonetrace/releases/download/v<version>/Tonetrace-<version>-macOS.zip` and
+`.../Tonetrace-<version>-Windows.zip`, so the tag and file names must match exactly. Visitors on Windows see the
+Windows button first.
 
 ## Updating screenshots
 
-`./build.sh` regenerates the screenshots in `docs/`. Copy the ones used here:
+`./build.sh` regenerates the screenshots in `docs/` (`./build-windows.sh` the Windows ones in `docs/windows/`). Copy the ones used here:
 
 ```bash
 cp docs/screenshot.png docs/screenshot-instruments.png docs/screenshot-done.png site/assets/
