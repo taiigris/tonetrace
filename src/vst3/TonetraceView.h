@@ -1,4 +1,5 @@
-// IPlugView that embeds the Cocoa TTRMainView into the host's NSView (macOS).
+// IPlugView that embeds the editor into the host window: the Cocoa TTRMainView into an NSView (macOS,
+// TonetraceViewMac.mm) or the Direct2D MainView into an HWND (Windows, TonetraceViewWin.cpp).
 #pragma once
 #include <functional>
 #include <memory>
@@ -26,8 +27,15 @@ public:
 
 private:
     std::shared_ptr<TTRHostBridge> bridge_;
+#ifndef _WIN32
     void* nsView_ = nullptr;  // retained TTRMainView (Objective-C type kept out of this header)
+#endif
     bool isResizing_ = false;
+#ifdef _WIN32
+    double scale() const;      // physical pixels per DIP of the editor window (1 before it is attached)
+    void* winHost_ = nullptr;  // ttr::win::Host owning the MainView (Windows types kept out of this header)
+    double attachedScale_ = 0.0;
+#endif
 };
 
 }  // namespace ttr

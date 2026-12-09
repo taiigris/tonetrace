@@ -1,8 +1,7 @@
 // TonetraceKernel: the audio thread. Records the input, plays the song (original) and the notes (synth) mixed by the
 // ORIG/MIDI balance, reports levels. Never allocates, locks or logs (events go through the queue).
-#include <mach/mach_time.h>
-
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #include "core/DenormalGuard.h"
@@ -19,7 +18,7 @@ constexpr double kMinSoundingSec = 0.02;  // a note that ends sooner than this a
 void TonetraceKernel::process(float* const* channels, int numChannels, int frames) {
     if (!channels || numChannels <= 0 || frames <= 0) return;
     ScopedDenormalGuard denormals;
-    const uint64_t started = mach_absolute_time();
+    const auto started = std::chrono::steady_clock::now();  // mach_absolute_time / QueryPerformanceCounter: no syscall, no lock
     if (firstBlock_) {
         firstBlock_ = false;
         events_.push({AudioEventCode::FirstBlock, frames, numChannels, 0.0});
@@ -37,7 +36,7 @@ void TonetraceKernel::process(float* const* channels, int numChannels, int frame
         done += n;
     }
     audioEpoch_.fetch_add(1, std::memory_order_release);
-    const double elapsedNs = double(mach_absolute_time() - started) * nsPerTick_;
+    const double elapsedNs = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - started).count();
     diagnostics_.recordBlock(frames, elapsedNs, double(frames) / sampleRate_ * kNsPerSecond);
 }
 

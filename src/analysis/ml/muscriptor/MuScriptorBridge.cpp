@@ -8,6 +8,7 @@
 #include <exception>
 #include <mutex>
 #include <optional>
+#include <thread>
 
 namespace ttr::msb {
 
@@ -83,6 +84,12 @@ bool transcribe(Model& model, const float* samples, size_t count, const std::vec
         if (std::find(options.instruments.begin(), options.instruments.end(), *group) == options.instruments.end()) options.instruments.push_back(*group);
     }
     if (cancel) options.should_cancel = cancel;
+#ifndef __APPLE__
+    // On the CPU backend (Windows without a usable GPU) ggml's threads meet at a barrier on every node: with all
+    // logical cores the SMT siblings and the host's audio threads stall each other (16 threads on an 8-core Ryzen were
+    // 10x slower than 4). A quarter of the logical cores, at most 4, was the fastest and leaves the DAW room.
+    options.n_threads = int(std::clamp(std::thread::hardware_concurrency() / 4u, 1u, 4u));
+#endif
     std::vector<Note> fresh;
     const msl::NoteCallback onChunk = [&](const msl::TranscriptionUpdate& update) {
         if (onUpdate) {

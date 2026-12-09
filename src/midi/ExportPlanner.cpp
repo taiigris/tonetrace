@@ -6,6 +6,7 @@
 #include <map>
 
 #include "core/Instruments.h"
+#include "core/Platform.h"
 
 namespace ttr {
 
@@ -87,7 +88,7 @@ std::vector<uint8_t> buildMidi(const std::vector<NoteEvent>& notes, double bpm, 
 
 std::string songStem(const std::string& sourceName) {
     std::string stem = sourceName.empty() ? std::string("Tonetrace") : sourceName;
-    const size_t slash = stem.find_last_of('/');
+    const size_t slash = lastSeparator(stem);
     if (slash != std::string::npos) stem = stem.substr(slash + 1);
     const size_t dot = stem.find_last_of('.');
     if (dot != std::string::npos && dot > 0) stem.resize(dot);

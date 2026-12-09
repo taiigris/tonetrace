@@ -5,6 +5,8 @@
 //   tonetrace_hosttest_vst3 [path-to.vst3]
 #include <stdlib.h>
 
+#include <string>
+
 #include "HostHarness.h"
 #include "TestSignals.h"
 #include "core/Instruments.h"
@@ -27,11 +29,15 @@ std::vector<uint8_t> projectState(const ttr::DecodedState& base, const ttr::Mixe
 
 }  // namespace
 
-int main(int argc, const char* argv[]) {
-    @autoreleasepool {
-        [NSApplication sharedApplication];
+static int run(int argc, const char* argv[]) {
+    {
+#ifdef __APPLE__
         setenv("TONETRACE_MUSCRIPTOR_MODEL", "/nonexistent/tonetrace-hosttest-model.gguf", 1);
         const std::string path = argc > 1 ? argv[1] : std::string(getenv("HOME")) + "/Library/Audio/Plug-Ins/VST3/Tonetrace.vst3";
+#else
+        _putenv_s("TONETRACE_MUSCRIPTOR_MODEL", "C:\\nonexistent\\tonetrace-hosttest-model.gguf");
+        const std::string path = argc > 1 ? argv[1] : "C:\\Program Files\\Common Files\\VST3\\Tonetrace.vst3";
+#endif
 
         printf("1. Load the module and find the classes\n");
         HostApplication host;
@@ -159,35 +165,32 @@ int main(int argc, const char* argv[]) {
             check(midi.valid && midi.tracks == 3 && midi.notes.size() == 2, "the export of the restored document leaves the muted drums out");
         }
 
-        printf("6. Editor view (NSView)\n");
+        printf("6. Editor view (%s)\n", kTestPlatformType);
         IPtr<IPlugView> view = owned(b.controller->createView(ViewType::kEditor));
         check(view != nullptr, "createView(editor)");
         if (view) {
-            check(view->isPlatformTypeSupported(kPlatformTypeNSView) == kResultTrue && view->isPlatformTypeSupported(kPlatformTypeHWND) != kResultTrue,
-                  "supports NSView only");
+            check(view->isPlatformTypeSupported(kTestPlatformType) == kResultTrue && view->isPlatformTypeSupported(kOtherPlatformType) != kResultTrue,
+                  "supports the native view type of this system only");
             ViewRect size;
             view->getSize(&size);
-            check(size.right - size.left == 1280 && size.bottom - size.top == 800, "default size 1280x800");
+            check(size.right - size.left == expectedPixels(1280) && size.bottom - size.top == expectedPixels(800), "default size 1280x800 (at the display scale)");
             check(view->canResize() == kResultTrue, "resizable");
             ViewRect tiny(0, 0, 100, 100);
             view->checkSizeConstraint(&tiny);
-            check(tiny.right - tiny.left == 1024 && tiny.bottom - tiny.top == 640, "size constraint enforces the minimum 1024x640");
-            NSWindow* window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, size.right, size.bottom) styleMask:NSWindowStyleMaskBorderless
-                                                             backing:NSBackingStoreBuffered defer:NO];
+            check(tiny.right - tiny.left == expectedPixels(1024) && tiny.bottom - tiny.top == expectedPixels(640),
+                  "size constraint enforces the minimum 1024x640 (at the display scale)");
+            TestWindow window(size.right, size.bottom);
             IPtr<TestFrame> frame = owned(new TestFrame);
             view->setFrame(frame);
-            check(view->attached((__bridge void*)window.contentView, kPlatformTypeNSView) == kResultOk, "attached to an NSView");
-            check(window.contentView.subviews.count == 1, "view embedded as subview");
+            check(view->attached(window.parent(), kTestPlatformType) == kResultOk, "attached to the host's native view");
+            check(window.childCount() == 1, "view embedded as a child");
             for (int i = 0; i < 6; ++i) pumpRunLoop(0.05);
-            NSView* content = window.contentView.subviews.firstObject;
-            check([NSStringFromClass(content.class) hasSuffix:@"_v1"], "view class carries the _v1 suffix");
-            NSBitmapImageRep* rep = [content bitmapImageRepForCachingDisplayInRect:content.bounds];
-            [content cacheDisplayInRect:content.bounds toBitmapImageRep:rep];
-            check(rep.pixelsWide > 0, "the editor draws");
-            ViewRect bigger(0, 0, 1400, 900);
-            check(view->onSize(&bigger) == kResultOk && std::fabs(content.frame.size.width - 1400) < 0.5, "onSize resizes the embedded view");
+            check(window.childClassIsVersioned(), "the view class carries a version or module suffix (no clash with other builds)");
+            check(window.editorDraws(), "the editor draws");
+            ViewRect bigger(0, 0, expectedPixels(1400), expectedPixels(900));
+            check(view->onSize(&bigger) == kResultOk && std::fabs(window.childWidth() - expectedPixels(1400)) < 0.5, "onSize resizes the embedded view");
             pumpRunLoop(0.1);
-            check(view->removed() == kResultOk && window.contentView.subviews.count == 0, "removed detaches the view");
+            check(view->removed() == kResultOk && window.childCount() == 0, "removed detaches the view");
             view->setFrame(nullptr);
         }
         view.reset();
@@ -201,4 +204,19 @@ int main(int argc, const char* argv[]) {
         printf("%s\n", gFailures == 0 ? "HOSTTEST VST3 PASSED" : "HOSTTEST VST3 FAILED");
         return gFailures == 0 ? 0 : 1;
     }
+}
+
+int main(int argc, const char* argv[]) {
+#ifdef __APPLE__
+    @autoreleasepool {
+        [NSApplication sharedApplication];
+        return run(argc, argv);
+    }
+#else
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    OleInitialize(nullptr);  // a host's UI thread: COM/OLE for drag and drop and the file dialogs
+    const int result = run(argc, argv);
+    OleUninitialize();
+    return result;
+#endif
 }

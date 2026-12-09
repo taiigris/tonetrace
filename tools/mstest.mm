@@ -5,7 +5,8 @@
 // re-analysis that listens only for bass and drums. Further model files (small, large) are each loaded and run once.
 // Prints MSTEST PASSED / MSTEST FAILED / MSTEST SKIPPED (no model on this machine or Intel; run by build.sh).
 //   tonetrace_mstest [model.gguf] [fixture.wav] [more-models.gguf ...]
-// Model: argv[1], else ~/Library/Tonetrace/models/muscriptor-medium-f16.gguf (downloaded by the plug-in on first use).
+// Model: argv[1], else ~/Library/Tonetrace/models/muscriptor-medium-f16.gguf (Windows: %LOCALAPPDATA%\Tonetrace\models\...;
+// downloaded by the plug-in on first use).
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -28,6 +29,11 @@
 #include "midi/ExportPlanner.h"
 
 using namespace ttr;
+
+#ifdef _WIN32  // the POSIX calls this test uses
+static int setenv(const char* name, const char* value, int) { return _putenv_s(name, value); }
+static int unsetenv(const char* name) { return _putenv_s(name, ""); }
+#endif
 
 namespace {
 
@@ -149,7 +155,7 @@ void selectionTest(const std::string& fixture) {
 
 // Another checkpoint (small, large): loads, runs on the fixture, finds several instruments incl. drums.
 void otherSizeTest(const std::string& model, const std::vector<float>& audio16k) {
-    const std::string name = model.substr(model.find_last_of('/') + 1);
+    const std::string name = model.substr(model.find_last_of("/\\") + 1);
     const auto t0 = std::chrono::steady_clock::now();
     std::string why;
     std::shared_ptr<msb::Model> loaded = msb::load(model, &why);
@@ -175,6 +181,7 @@ void silenceTest() {
 
 int main(int argc, char** argv) {
     if (!msb::isSupported()) { std::printf("MSTEST SKIPPED (MuScriptor needs Apple Silicon)\n"); return 0; }
+    std::setvbuf(stdout, nullptr, _IONBF, 0);  // progress shows at once, also through a pipe
     installAudioFileDecoder();
     setenv(kMuScriptorModelEnv, "/nonexistent/muscriptor.gguf", 1);
     installMuScriptorLoader();

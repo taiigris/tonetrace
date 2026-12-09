@@ -1,7 +1,11 @@
 // TonetraceKernel: the document and the background work. A song is decoded, published (playable at once), then
 // transcribed by MuScriptor; every finished chunk publishes the notes so far. The worker thread turns a stopped
 // recording into a document the same way.
+#ifdef __APPLE__
 #include <malloc/malloc.h>
+#elif defined(_WIN32)
+#include <malloc.h>
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -128,7 +132,11 @@ void TonetraceKernel::startJob(std::function<void(TaskControl&)> job) {
         jobControl_.cancel.store(false);
         jobControl_.report(0.0f);
         job(jobControl_);
+#ifdef __APPLE__
         malloc_zone_pressure_relief(nullptr, 0);  // decoded audio and model temporaries go back to the OS
+#elif defined(_WIN32)
+        _heapmin();  // the same for the CRT heap
+#endif
         if (generation == jobGeneration_.load()) jobRunning_.store(false);
     });
 }

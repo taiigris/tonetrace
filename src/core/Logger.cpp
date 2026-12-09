@@ -1,16 +1,13 @@
 #include "core/Logger.h"
 
-#include <fcntl.h>
-#include <cerrno>
-#include <pwd.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdarg>
 #include <cstdlib>
 #include <ctime>
+
+#include "core/Platform.h"
 
 namespace ttr {
 
@@ -19,29 +16,19 @@ namespace {
 constexpr size_t kMaxLineBytes = 2048;
 constexpr size_t kMaxWriterIds = 64;
 
-std::string homeDirectory() {
-    if (const char* home = std::getenv("HOME")) if (*home) return home;
-    if (const passwd* pw = getpwuid(getuid())) return pw->pw_dir;
-    return "/tmp";
-}
-
-bool makeDirectories(const std::string& path) {
-    for (size_t pos = 1; pos <= path.size(); ++pos) {
-        if (pos != path.size() && path[pos] != '/') continue;
-        const std::string part = path.substr(0, pos);
-        if (mkdir(part.c_str(), 0755) != 0 && errno != EEXIST) return false;
-    }
-    return true;
-}
-
 std::string timestamp() {
-    timespec ts{};
-    clock_gettime(CLOCK_REALTIME, &ts);
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t seconds = std::chrono::system_clock::to_time_t(now);
+    const int millis = int(std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count() % 1000);
     tm local{};
-    localtime_r(&ts.tv_sec, &local);
+#ifdef _WIN32
+    localtime_s(&local, &seconds);
+#else
+    localtime_r(&seconds, &local);
+#endif
     char text[48];
     const size_t n = strftime(text, sizeof text, "%Y-%m-%dT%H:%M:%S", &local);
-    snprintf(text + n, sizeof text - n, ".%03d", int(ts.tv_nsec / 1000000));
+    snprintf(text + n, sizeof text - n, ".%03d", millis);
     return text;
 }
 
@@ -66,10 +53,10 @@ void Logger::configure(const std::string& directory, size_t maxBytes, int files)
 
 std::string Logger::directory() const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return dir_.empty() ? homeDirectory() + "/Library/Logs/Tonetrace" : dir_;
+    return dir_.empty() ? defaultLogFolder() : dir_;
 }
 
-std::string Logger::logPath() const { return directory() + "/Tonetrace.log"; }
+std::string Logger::logPath() const { return joinPath(directory(), "Tonetrace.log"); }
 
 std::vector<std::thread::id> Logger::writerThreads() const {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -77,30 +64,31 @@ std::vector<std::thread::id> Logger::writerThreads() const {
 }
 
 void Logger::closeLocked() {
-    if (fd_ >= 0) close(fd_);
-    fd_ = -1;
+    if (file_) std::fclose(file_);
+    file_ = nullptr;
     size_ = 0;
 }
 
 bool Logger::openLocked() {
-    if (fd_ >= 0) return true;
+    if (file_) return true;
     if (failed_) return false;
-    const std::string dir = dir_.empty() ? homeDirectory() + "/Library/Logs/Tonetrace" : dir_;
+    const std::string dir = dir_.empty() ? defaultLogFolder() : dir_;
     if (!makeDirectories(dir)) { failed_ = true; return false; }
-    fd_ = open((dir + "/Tonetrace.log").c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
-    if (fd_ < 0) { failed_ = true; return false; }
-    struct stat st{};
-    size_ = fstat(fd_, &st) == 0 ? size_t(st.st_size) : 0;
+    const std::string path = joinPath(dir, "Tonetrace.log");
+    file_ = openFile(path, "ab");
+    if (!file_) { failed_ = true; return false; }
+    const long long bytes = fileSize(path);
+    size_ = bytes > 0 ? size_t(bytes) : 0;
     return true;
 }
 
 // Tonetrace.log -> Tonetrace.1.log -> Tonetrace.2.log ...; the oldest one is dropped.
 void Logger::rotateLocked() {
     closeLocked();
-    const std::string dir = dir_.empty() ? homeDirectory() + "/Library/Logs/Tonetrace" : dir_;
-    auto name = [&](int i) { return dir + (i == 0 ? "/Tonetrace.log" : "/Tonetrace." + std::to_string(i) + ".log"); };
-    unlink(name(files_ - 1).c_str());
-    for (int i = files_ - 2; i >= 0; --i) rename(name(i).c_str(), name(i + 1).c_str());
+    const std::string dir = dir_.empty() ? defaultLogFolder() : dir_;
+    auto name = [&](int i) { return joinPath(dir, i == 0 ? "Tonetrace.log" : "Tonetrace." + std::to_string(i) + ".log"); };
+    removeFile(name(files_ - 1));
+    for (int i = files_ - 2; i >= 0; --i) renameFile(name(i), name(i + 1));
 }
 
 void Logger::log(LogLevel level, int instanceId, const std::string& message) {
@@ -115,8 +103,9 @@ void Logger::log(LogLevel level, int instanceId, const std::string& message) {
         rotateLocked();
         if (!openLocked()) return;
     }
-    const ssize_t written = write(fd_, line.data(), line.size());
-    if (written > 0) size_ += size_t(written);
+    const size_t written = std::fwrite(line.data(), 1, line.size(), file_);
+    std::fflush(file_);
+    size_ += written;
 }
 
 int nextInstanceId() {

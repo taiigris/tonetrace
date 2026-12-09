@@ -1,8 +1,6 @@
 #include <chrono>
-
-#include <stdlib.h>
-#include <unistd.h>
-
+#include <filesystem>
+#include <random>
 #include <string>
 
 #include "TestUtil.h"
@@ -10,11 +8,12 @@
 
 int main(int argc, char** argv) {
     const char* filter = argc > 1 ? argv[1] : nullptr;
-    // the tests never write into ~/Library/Logs
-    const char* tmp = getenv("TMPDIR");
-    std::string logDir = std::string(tmp && *tmp ? tmp : "/tmp") + "/tonetrace_tests_log_XXXXXX";
-    const bool hasLogDir = mkdtemp(&logDir[0]) != nullptr;
-    if (hasLogDir) ttr::Logger::instance().configure(logDir, 1024 * 1024, 3);
+    // the tests never write into the real log folder
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path logDir = fs::temp_directory_path(ec) / ("tonetrace_tests_log_" + std::to_string(std::random_device{}()));
+    const bool hasLogDir = !ec && fs::create_directories(logDir, ec);
+    if (hasLogDir) ttr::Logger::instance().configure(logDir.u8string(), 1024 * 1024, 3);
     int run = 0, failed = 0;
     for (const auto& t : tt::registry()) {
         if (filter && std::string(t.name).find(filter) == std::string::npos) continue;
@@ -28,7 +27,7 @@ int main(int argc, char** argv) {
         failed += ok ? 0 : 1;
     }
     ttr::Logger::instance().configure("", 1024 * 1024, 3);
-    if (hasLogDir) std::system(("rm -rf '" + logDir + "'").c_str());
+    if (hasLogDir) fs::remove_all(logDir, ec);
     std::printf("%d tests, %d failed\n", run, failed);
     return failed == 0 ? 0 : 1;
 }

@@ -1,0 +1,15 @@
+# Merges static archives into one with an llvm-ar MRI script (Windows sub-build; macOS uses libtool).
+#   cmake -DOUTPUT=<lib> -DAR=<llvm-ar> -DINPUTS=<a;b;c> -P merge_archives.cmake
+get_filename_component(dir "${OUTPUT}" DIRECTORY)
+set(script "${dir}/merge_archives.mri")
+set(text "CREATE ${OUTPUT}\n")
+foreach(lib IN LISTS INPUTS)
+  string(APPEND text "ADDLIB ${lib}\n")
+endforeach()
+string(APPEND text "SAVE\nEND\n")
+file(WRITE "${script}" "${text}")
+file(REMOVE "${OUTPUT}")
+execute_process(COMMAND "${AR}" -M INPUT_FILE "${script}" RESULT_VARIABLE result)
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "merging the archives failed (${result})")
+endif()

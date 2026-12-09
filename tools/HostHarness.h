@@ -1,7 +1,14 @@
-// Shared pieces of the VST3 host test: loaded plug-in instances (component + controller), process helpers, editor frame.
+// Shared pieces of the VST3 host test: loaded plug-in instances (component + controller), process helpers, editor frame,
+// and a native test window for the editor (NSWindow on macOS, a top-level HWND on Windows).
 #pragma once
+#ifdef __APPLE__
 #import <Cocoa/Cocoa.h>
+#else
+#include <windows.h>
+#include <ole2.h>
+#endif
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <functional>
@@ -39,7 +46,119 @@ inline bool waitFor(const std::function<bool()>& cond, int ms = 10000) {
     return cond();
 }
 
+#ifdef __APPLE__
 inline void pumpRunLoop(double seconds) { [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]]; }
+inline const char* const kTestPlatformType = kPlatformTypeNSView;
+inline const char* const kOtherPlatformType = kPlatformTypeHWND;
+// Editor sizes are points on macOS.
+inline int32 expectedPixels(double points) { return int32(std::lround(points)); }
+
+// A borderless window whose content view hosts the editor.
+class TestWindow {
+public:
+    TestWindow(int width, int height) {
+        window_ = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, width, height) styleMask:NSWindowStyleMaskBorderless
+                                                backing:NSBackingStoreBuffered defer:NO];
+    }
+    void* parent() const { return (__bridge void*)window_.contentView; }
+    int childCount() const { return int(window_.contentView.subviews.count); }
+    double childWidth() const { return window_.contentView.subviews.firstObject.frame.size.width; }
+    bool childClassIsVersioned() const { return [NSStringFromClass(window_.contentView.subviews.firstObject.class) hasSuffix:@"_v1"]; }
+    // Renders the embedded editor offscreen; true when it produced pixels.
+    bool editorDraws() const {
+        NSView* content = window_.contentView.subviews.firstObject;
+        if (!content) return false;
+        NSBitmapImageRep* rep = [content bitmapImageRepForCachingDisplayInRect:content.bounds];
+        [content cacheDisplayInRect:content.bounds toBitmapImageRep:rep];
+        return rep.pixelsWide > 0;
+    }
+
+private:
+    NSWindow* window_;
+};
+#else
+inline void pumpRunLoop(double seconds) {
+    const auto until = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
+    do {
+        MSG msg;
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    } while (std::chrono::steady_clock::now() < until);
+}
+inline const char* const kTestPlatformType = kPlatformTypeHWND;
+inline const char* const kOtherPlatformType = kPlatformTypeNSView;
+// Editor sizes are physical pixels on Windows: DIPs times the display scale.
+inline int32 expectedPixels(double dips) {
+    const UINT dpi = GetDpiForSystem();
+    return int32(std::lround(dips * (dpi > 0 ? dpi / 96.0 : 1.0)));
+}
+
+// A top-level window, shown far outside the screen (so the editor really paints), that hosts the editor's HWND.
+class TestWindow {
+public:
+    TestWindow(int width, int height) {
+        static const wchar_t* kClass = L"TonetraceHostTestWindow";
+        static const bool registered = [] {
+            WNDCLASSW wc{};
+            wc.lpfnWndProc = DefWindowProcW;
+            wc.hInstance = GetModuleHandleW(nullptr);
+            wc.lpszClassName = kClass;
+            return RegisterClassW(&wc) != 0;
+        }();
+        (void)registered;
+        hwnd_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, kClass, L"Tonetrace host test", WS_POPUP | WS_CLIPCHILDREN, -20000, -20000, width, height,
+                                nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+        ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
+    }
+    ~TestWindow() {
+        if (hwnd_) DestroyWindow(hwnd_);
+    }
+    TestWindow(const TestWindow&) = delete;
+    TestWindow& operator=(const TestWindow&) = delete;
+    void* parent() const { return hwnd_; }
+    HWND child() const { return GetWindow(hwnd_, GW_CHILD); }
+    int childCount() const {
+        int n = 0;
+        for (HWND c = GetWindow(hwnd_, GW_CHILD); c; c = GetWindow(c, GW_HWNDNEXT)) ++n;
+        return n;
+    }
+    double childWidth() const {
+        RECT r{};
+        GetClientRect(child(), &r);
+        return r.right - r.left;
+    }
+    bool childClassIsVersioned() const {
+        wchar_t name[128] = {};
+        GetClassNameW(child(), name, 128);
+        return wcsncmp(name, L"TonetraceEditor_", 16) == 0;
+    }
+    // Paints the editor into a bitmap (WM_PRINTCLIENT path of PrintWindow) and checks for the editor's background colour.
+    bool editorDraws() const {
+        HWND c = child();
+        if (!c) return false;
+        RedrawWindow(c, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW);
+        RECT r{};
+        GetClientRect(c, &r);
+        HDC screen = GetDC(nullptr);
+        HDC mem = CreateCompatibleDC(screen);
+        HBITMAP bmp = CreateCompatibleBitmap(screen, r.right, r.bottom);
+        HGDIOBJ old = SelectObject(mem, bmp);
+        const bool printed = PrintWindow(c, mem, PW_CLIENTONLY | PW_RENDERFULLCONTENT) != 0;
+        const COLORREF px = GetPixel(mem, r.right / 2, r.bottom - 4);  // inside the status bar or the background
+        SelectObject(mem, old);
+        DeleteObject(bmp);
+        DeleteDC(mem);
+        ReleaseDC(nullptr, screen);
+        return printed && px != CLR_INVALID && px != RGB(0, 0, 0) && px != RGB(255, 255, 255);
+    }
+
+private:
+    HWND hwnd_ = nullptr;
+};
+#endif
 
 // One loaded plug-in instance (component + controller, connected by the SDK's PlugProvider).
 struct Instance {

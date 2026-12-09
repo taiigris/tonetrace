@@ -3,6 +3,7 @@
 // instrument for the sidebar meters. Never allocates or locks.
 #pragma once
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace ttr {

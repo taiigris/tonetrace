@@ -5,6 +5,8 @@
 #include <cmath>
 #include <mutex>
 
+#include "core/Platform.h"
+
 namespace ttr {
 
 namespace {
@@ -49,7 +51,7 @@ bool decodeAudioFile(const std::string& path, DecodedAudio* out, std::string* re
     std::string why;
     DecodedAudio audio;
     if (!isSongFile(path)) {
-        why = "unsupported file type (use wav, aiff, mp3, m4a, flac or caf)";
+        why = std::string("unsupported file type (use ") + kSongFormatsText + ")";
     } else if (!decoder) {
         why = "no audio decoder in this build";
     } else if (!decoder(path, kSongDecodeRate, kMaxSongSeconds, &audio, &why)) {
@@ -66,7 +68,11 @@ bool decodeAudioFile(const std::string& path, DecodedAudio* out, std::string* re
 }
 
 const std::vector<std::string>& songFileExtensions() {
+#ifdef _WIN32  // Media Foundation plus Tonetrace's own AIFF reader; no CAF
+    static const std::vector<std::string> kExtensions = {"wav", "wave", "aif", "aiff", "aifc", "mp3", "m4a", "aac", "mp4", "flac"};
+#else
     static const std::vector<std::string> kExtensions = {"wav", "wave", "aif", "aiff", "aifc", "mp3", "m4a", "aac", "mp4", "flac", "caf"};
+#endif
     return kExtensions;
 }
 
@@ -77,7 +83,7 @@ bool isSongFile(const std::string& path) {
 }
 
 std::string fileNameOf(const std::string& path) {
-    const size_t slash = path.find_last_of('/');
+    const size_t slash = lastSeparator(path);
     return slash == std::string::npos ? path : path.substr(slash + 1);
 }
 

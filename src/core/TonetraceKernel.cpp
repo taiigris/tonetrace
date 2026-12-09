@@ -1,8 +1,6 @@
 // TonetraceKernel: lifecycle, parameters, transport, mixer and MIDI export (non-audio threads).
 #include "core/TonetraceKernel.h"
 
-#include <mach/mach_time.h>
-
 #include <algorithm>
 #include <cmath>
 #include <new>
@@ -22,9 +20,6 @@ TonetraceKernel::TonetraceKernel() : instanceId_(nextInstanceId()) {
     const ParamValues defaults = defaultParams();
     for (int i = 0; i < kNumParams; ++i) params_[i].store(defaults[i]);
     for (auto& l : levels_) l.store(0.0f);
-    mach_timebase_info_data_t base{};
-    mach_timebase_info(&base);
-    nsPerTick_ = base.denom ? double(base.numer) / double(base.denom) : 1.0;
     logInfo(instanceId_, "created Tonetrace %s (build %s)", TTR_VERSION_STRING, TTR_BUILD_HASH);
 }
 

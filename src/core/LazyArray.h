@@ -1,9 +1,19 @@
-// Zero-filled array backed by anonymous mmap: the OS commits a page only when it is first touched, so a buffer sized
-// for the maximum recording length costs memory in proportion to what was actually recorded (and munmap gives it back
-// at once; calloc would memset a recycled block and commit all of it).
+// Zero-filled array backed by anonymous mmap (Windows: VirtualAlloc): the OS gives a page physical memory only when it
+// is first touched, so a buffer sized for the maximum recording length costs memory in proportion to what was actually
+// recorded (and munmap/VirtualFree gives it back at once; calloc would memset a recycled block and commit all of it).
 #pragma once
 #include <cstddef>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
 #include <sys/mman.h>
+#endif
 
 #include <memory>
 #include <new>
@@ -24,9 +34,15 @@ public:
         size_ = 0;
         if (count == 0) return;
         const size_t bytes = count * sizeof(T);
+#ifdef _WIN32
+        void* raw = VirtualAlloc(nullptr, bytes, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);  // demand-zero pages
+        if (!raw) throw std::bad_alloc();
+        ptr_ = std::shared_ptr<T>(static_cast<T*>(raw), [](T* p) { VirtualFree(p, 0, MEM_RELEASE); });
+#else
         void* raw = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
         if (raw == MAP_FAILED) throw std::bad_alloc();
         ptr_ = std::shared_ptr<T>(static_cast<T*>(raw), [bytes](T* p) { munmap(p, bytes); });
+#endif
         size_ = count;
     }
     // Keeps the current storage alive (type-erased); empty when nothing is allocated.

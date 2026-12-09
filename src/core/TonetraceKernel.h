@@ -194,7 +194,6 @@ private:
     std::atomic<uint64_t> recordStops_{0};
     bool wasRecording_ = false;
     bool firstBlock_ = true;
-    double nsPerTick_ = 1.0;
 
     std::thread worker_;
     std::atomic<bool> workerRun_{false};

@@ -1,4 +1,4 @@
-// Rotating text log (~/Library/Logs/Tonetrace/Tonetrace.log). Thread-safe, but never called from the audio
+// Rotating text log (~/Library/Logs/Tonetrace/Tonetrace.log; Windows: %LOCALAPPDATA%\Tonetrace\Logs). Thread-safe, but never called from the audio
 // thread: the audio thread only bumps atomics and pushes events (see AudioEvents.h); the worker writes them.
 #pragma once
 #include <cstdint>
@@ -16,7 +16,7 @@ class Logger {
 public:
     static Logger& instance();
 
-    // Empty directory = ~/Library/Logs/Tonetrace. Rotation: `files` files of at most `maxBytes` each.
+    // Empty directory = defaultLogFolder() (core/Platform.h). Rotation: `files` files of at most `maxBytes` each.
     void configure(const std::string& directory, size_t maxBytes, int files);
     void log(LogLevel level, int instanceId, const std::string& message);
     std::string directory() const;
@@ -34,7 +34,7 @@ private:
     std::string dir_;
     size_t maxBytes_ = 1024 * 1024;
     int files_ = 3;
-    int fd_ = -1;
+    std::FILE* file_ = nullptr;
     size_t size_ = 0;
     bool failed_ = false;
     std::vector<std::thread::id> writers_;

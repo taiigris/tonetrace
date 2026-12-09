@@ -20,6 +20,13 @@ struct DecodedAudio {
     bool truncated = false;
 };
 
+// The formats in words, for messages and the drop zone.
+#ifdef _WIN32
+constexpr const char* kSongFormatsText = "wav, aiff, mp3, m4a or flac";
+#else
+constexpr const char* kSongFormatsText = "wav, aiff, mp3, m4a, flac or caf";
+#endif
+
 // Reads at most `maxSeconds` of `path` at `sampleRate` (mono or stereo). False with a readable reason on failure.
 using AudioDecoder = std::function<bool(const std::string& path, double sampleRate, double maxSeconds, DecodedAudio* out, std::string* reason)>;
 
@@ -29,7 +36,7 @@ bool decodeAudioFile(const std::string& path, DecodedAudio* out, std::string* re
 // File extensions the import accepts (lower case, without the dot).
 const std::vector<std::string>& songFileExtensions();
 bool isSongFile(const std::string& path);
-// "My Song.mp3" for "/Volumes/Music/My Song.mp3".
+// "My Song.mp3" for "/Volumes/Music/My Song.mp3" (and "C:\\Music\\My Song.mp3" on Windows).
 std::string fileNameOf(const std::string& path);
 
 }  // namespace ttr

@@ -44,11 +44,11 @@ void testControllerStateAndProcessing(const VST3::Hosting::PluginFactory& factor
     check(a.processor->setProcessing(false) == kResultOk && a.processor->setProcessing(true) == kResultOk, "setProcessing returns kResultOk (was \"not implemented\")");
 
     IPtr<IPlugView> view = owned(a.controller->createView(ViewType::kEditor));
-    NSWindow* window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1100, 640) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+    TestWindow window(1100, 640);
     IPtr<TestFrame> frame = owned(new TestFrame);
     view->setFrame(frame);
-    view->attached((__bridge void*)window.contentView, kPlatformTypeNSView);
-    ViewRect bigger(0, 0, 1234, 701);
+    view->attached(window.parent(), kTestPlatformType);
+    ViewRect bigger(0, 0, expectedPixels(1234), expectedPixels(701));
     view->onSize(&bigger);
     a.controller->setParamNormalized(ttr::kParamMix, 0.3);
     pumpRunLoop(0.1);
@@ -75,7 +75,8 @@ void testControllerStateAndProcessing(const VST3::Hosting::PluginFactory& factor
     IPtr<IPlugView> restoredView = owned(b.controller->createView(ViewType::kEditor));
     ViewRect size;
     restoredView->getSize(&size);
-    check(size.right - size.left == 1234 && size.bottom - size.top == 701, "the window size is restored from the controller state");
+    check(std::abs(size.right - size.left - expectedPixels(1234)) <= 1 && std::abs(size.bottom - size.top - expectedPixels(701)) <= 1,
+          "the window size is restored from the controller state");
     restoredView.reset();
 
     MemoryStream hostile;
@@ -188,8 +189,8 @@ void testParallelInstances(const VST3::Hosting::PluginFactory& factory, const VS
     while (editorsDone < kParallelInstances || cycles < 8) {  // main thread: open / close every editor while the audio threads run
         for (auto& inst : instances) {
             IPtr<IPlugView> view = owned(inst->controller->createView(ViewType::kEditor));
-            NSWindow* w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1100, 640) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
-            view->attached((__bridge void*)w.contentView, kPlatformTypeNSView);
+            TestWindow w(1100, 640);
+            view->attached(w.parent(), kTestPlatformType);
             pumpRunLoop(0.01);
             view->removed();
         }
@@ -232,17 +233,13 @@ void testEditorCycles(const VST3::Hosting::PluginFactory& factory, const VST3::H
         }
         IPtr<IPlugView> view = owned(inst.controller->createView(ViewType::kEditor));
         if (!view) continue;
-        NSWindow* w = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1100, 640) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+        TestWindow w(1100, 640);
         IPtr<TestFrame> frame = owned(new TestFrame);
         view->setFrame(frame);
-        if (view->attached((__bridge void*)w.contentView, kPlatformTypeNSView) != kResultOk) continue;
+        if (view->attached(w.parent(), kTestPlatformType) != kResultOk) continue;
         ++created;
         pumpRunLoop(0.004);
-        if (i % 20 == 0) {
-            NSView* content = w.contentView.subviews.firstObject;
-            NSBitmapImageRep* rep = [content bitmapImageRepForCachingDisplayInRect:content.bounds];
-            [content cacheDisplayInRect:content.bounds toBitmapImageRep:rep];
-        }
+        if (i % 20 == 0) w.editorDraws();
         view->removed();
         view->setFrame(nullptr);
         view.reset();
