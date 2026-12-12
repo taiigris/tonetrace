@@ -2,107 +2,107 @@
 
 <p align="center"><a href="https://taiigris.github.io/tonetrace/"><b>Website</b></a> · <a href="https://github.com/taiigris/tonetrace/releases/latest"><b>Download</b></a></p>
 
-**Tonetrace** is a VST3 effect for macOS and Windows that turns a whole song into MIDI: drop an audio file on it (or record the track), and the MuScriptor model transcribes every instrument - drums included - while you can already play the song and watch the notes appear. Drag the result into your DAW as one MIDI track per instrument. Choose the model size (small, medium, large) and exactly which of its 35 instruments you want. The layout follows NeuralNote. Everything below is in German.
+**Tonetrace** is a VST3 effect for macOS and Windows that turns a whole song into MIDI: drop an audio file on it (or record the track), and the MuScriptor model transcribes every instrument - drums included - while you can already play the song and watch the notes appear. Drag the result into your DAW as one MIDI track per instrument. Choose the model size (small, medium, large) and exactly which of its 35 instruments you want. The layout follows NeuralNote.
 
-Tonetrace 5.2 für macOS und Windows: Song ins Fenster ziehen oder aufnehmen, alle Instrumente werden erkannt und getrennt, die Noten erscheinen Schritt für Schritt in der Piano Roll, Wiedergabe geht sofort, Export als MIDI mit einer Spur pro Instrument, die Instrumente bleiben dabei erhalten. Modellgröße (Small, Medium, Large) und Instrumente (35 einzeln wählbar) bestimmst du selbst.
+Tonetrace 5.2 for macOS and Windows: drag a song into the window or record it, every instrument is detected and separated, the notes appear step by step in the piano roll, playback starts right away, and the MIDI export has one track per instrument with the instruments preserved. You choose the model size (Small, Medium, Large) and the instruments (35, individually selectable) yourself.
 
 ![Tonetrace](docs/screenshot.png)
 
 ## Features
 
-- **Ganzer Song statt Aufnahme**: eine Audiodatei (wav, aiff, mp3, m4a, flac, unter macOS auch caf; bis 10 min) ins Fenster ziehen oder **Open song…** – oder wie bisher **●** drücken und die Spur im Host abspielen (bis 2 min).
-- **Eine Erkennung**: MuScriptor (Transformer von Kyutai/Mirelo, über muscriptor.cpp lokal auf der GPU: Metal auf dem Mac, Vulkan unter Windows) transkribiert den ganzen Mix mit allen Instrumenten **inklusive Drums** (GM-Drum-Noten). Classic- und Neural-Engine, Spektrogramm und Noten-Zeichnen sind entfallen.
-- **Schritt für Schritt**: das Modell arbeitet in 5-s-Abschnitten; jeder fertige Abschnitt trägt seine Noten sofort in die Piano Roll ein. Der noch nicht analysierte Teil ist abgedunkelt („Transcribing…“), die Wellenform zeigt ihn gedimmt, die Statuszeile den Fortschritt.
-- **Wiedergabe während der Analyse**: Play ist aktiv, sobald die Datei dekodiert ist (wenige Sekunden). Gespielt werden das Original und die Noten (eigener Synth, Drums als kleines GM-Kit), Balance mit **ORIG – MIDI**, Lautstärke **VOL**, **MUTE** stummt das Signal der Spur selbst.
-- **Instrumente übersichtlich**: links eine Leiste pro erkanntem Instrument (Farb-Chip, Name, Notenzahl und Tonumfang bzw. „hits · kit map“), **M**/**S**, Fader mit dB-Wert und Pegelanzeige. Jede Instrumentfamilie hat ihre Farbe in der Piano Roll; stumme Instrumente werden gedimmt. Hover über eine Note zeigt Ton und Instrument.
-- **Wellenform oben, Piano Roll darunter** (wie NeuralNote): Klick oder Ziehen setzt den Playhead, Cmd+Rad oder Pinch zoomt, Rad scrollt, Option+Rad ändert die Zeilenhöhe, **[|]** folgt dem Playhead, der Zoom-Regler unten rechts zeigt ganz links den ganzen Song.
-- **Instrumente auswählen**: Klick auf **ALL ▾** neben „INSTRUMENTS“ öffnet die Auswahl mit allen 35 Instrumenten des Modells, nach Familien geordnet (Keys, Mallets & Perc., Organ, Guitars, Bass, Strings, Voice, Brass, Reeds, Winds, Synths, Drums; ein Klick auf die Familie schaltet sie ganz). Zwei Arten:
-  - **Keep only these** (Standard): das Modell hört alles, angezeigt, gespielt und exportiert werden nur die gewählten Instrumente. Exakte Zuordnung, die Änderung wirkt sofort, ohne neue Analyse; „All“ holt alles zurück.
-  - **Model listens only for these**: das Modell wird auf die gewählten Instrumente beschränkt (Konditionierung von MuScriptor) und analysiert neu. Holt leise Parts besser heraus, kann aber Noten anderer Instrumente diesen zuschreiben (im Test: nur Bass + Drums → das Gitarrenriff landet im Bass).
-  ![Instrumentauswahl](docs/screenshot-instruments.png)
-- **Modell wählen**: Klick auf **MODEL: MEDIUM ▾** in der Kopfzeile: **Small** (209 MB, am schnellsten, gröber), **Medium** (618 MB, empfohlen) oder **Large** (2,7 GB, am genauesten, am langsamsten). Ein geladener Song wird mit dem neuen Modell sofort neu analysiert, die Wiedergabe läuft weiter. Die Wahl gilt für alle Instanzen auf diesem Rechner und bleibt gespeichert (`~/Library/Tonetrace/model-size`, Windows: `%LOCALAPPDATA%\Tonetrace\model-size`).
-- **MIDI-Export**: **Drag MIDI out** (in die Arrangement-Ansicht ziehen) oder **Export MIDI out** (Datei speichern): SMF Typ 1, eine Spur pro hörbarem Instrument, Drums auf Kanal 10, ab Songanfang, Tempo aus **EXPORT TEMPO** (Standard: Host-Tempo). Mute/Solo bestimmen, was exportiert wird.
-- **Instrumente bleiben beim Export erhalten**: jede Spur trägt GM-Bank (Bank Select 0/0), Program Change und den GM-Klangnamen (Instrument-Name-Event, z. B. „Electric Bass (finger)“, „Standard Kit“), die Datei beginnt mit GM System On. Ein GM-fähiger Klangerzeuger in der DAW (z. B. Logic/GarageBand, ein GM-Plug-in oder externer GM-Synth) wählt damit nach dem Import von selbst das richtige Instrument; in Hosts, die Program Changes nicht auswerten (Ableton Live), zeigen Spur- und Instrumentname, welches Instrument hingehört.
-- **Modell-Download**: jede Größe wird beim ersten Gebrauch einmalig von Hugging Face nach `~/Library/Tonetrace/models/` (Windows: `%LOCALAPPDATA%\Tonetrace\models`) geladen (SHA256-geprüft); der Song ist währenddessen schon abspielbar, die Transkription startet von selbst, sobald das Modell da ist. Das Modellmenü zeigt, welche Größen schon auf dem Rechner sind. **Die Modellgewichte sind CC BY-NC 4.0 – nur nicht-kommerzielle Nutzung.**
-- **Projekt-State**: alle erkannten Noten mit Instrument, Instrumentauswahl, Mixer, Export-Tempo und Songpfad werden gespeichert; der Song wird beim Öffnen des Projekts wieder von der Datei gelesen (die Noten werden nicht neu berechnet). Eine Aufnahme wird mit ihrem Audio gespeichert (mono, 22 kHz).
-- Kein JUCE; Fremdcode nur das VST3 SDK (Hülle) und muscriptor.cpp + ggml (MIT; beim Build geladen, Commit fest).
+- **A whole song instead of a recording**: drag an audio file (wav, aiff, mp3, m4a, flac, and on macOS also caf; up to 10 min) into the window or use **Open song…** – or, as before, press **●** and play the track in the host (up to 2 min).
+- **One recognizer**: MuScriptor (a transformer by Kyutai/Mirelo, running locally on the GPU via muscriptor.cpp: Metal on the Mac, Vulkan on Windows) transcribes the whole mix with all instruments **including drums** (GM drum notes). The Classic and Neural engines, the spectrogram and note drawing have been removed.
+- **Step by step**: the model works in 5-second sections; each finished section adds its notes to the piano roll immediately. The part not yet analyzed is darkened ("Transcribing…"), the waveform shows it dimmed, and the status line shows the progress.
+- **Playback during analysis**: Play is active as soon as the file is decoded (a few seconds). Both the original and the notes are played (built-in synth, drums as a small GM kit); balance them with **ORIG – MIDI**, set the level with **VOL**; **MUTE** silences the track's own signal.
+- **Instruments at a glance**: on the left, one strip per detected instrument (color chip, name, note count and pitch range or "hits · kit map"), **M**/**S**, a fader with dB value and a level meter. Each instrument family has its own color in the piano roll; muted instruments are dimmed. Hovering over a note shows its pitch and instrument.
+- **Waveform on top, piano roll below** (like NeuralNote): click or drag to set the playhead, Cmd+wheel or pinch to zoom, wheel to scroll, Option+wheel to change the row height, **[|]** follows the playhead; the zoom slider at the bottom right shows the whole song when moved all the way to the left.
+- **Choosing instruments**: clicking **ALL ▾** next to "INSTRUMENTS" opens the selection with all 35 instruments of the model, grouped by family (Keys, Mallets & Perc., Organ, Guitars, Bass, Strings, Voice, Brass, Reeds, Winds, Synths, Drums; clicking a family toggles all of it). Two modes:
+  - **Keep only these** (default): the model listens to everything; only the selected instruments are shown, played and exported. Exact assignment; the change takes effect immediately without a new analysis; "All" brings everything back.
+  - **Model listens only for these**: the model is restricted to the selected instruments (MuScriptor conditioning) and analyzes again. This brings out quiet parts better, but may attribute notes of other instruments to the selected ones (in testing: bass + drums only → the guitar riff ends up in the bass).
+  ![Instrument selection](docs/screenshot-instruments.png)
+- **Choosing the model**: click **MODEL: MEDIUM ▾** in the header: **Small** (209 MB, fastest, coarser), **Medium** (618 MB, recommended) or **Large** (2.7 GB, most accurate, slowest). A loaded song is re-analyzed with the new model right away while playback continues. The choice applies to all instances on this computer and is remembered (`~/Library/Tonetrace/model-size`, Windows: `%LOCALAPPDATA%\Tonetrace\model-size`).
+- **MIDI export**: **Drag MIDI out** (drag into the arrangement view) or **Export MIDI out** (save a file): SMF type 1, one track per audible instrument, drums on channel 10, starting at the beginning of the song, tempo from **EXPORT TEMPO** (default: host tempo). Mute/Solo decide what gets exported.
+- **Instruments are preserved on export**: every track carries the GM bank (Bank Select 0/0), a Program Change and the GM sound name (Instrument Name event, e.g. "Electric Bass (finger)", "Standard Kit"); the file starts with GM System On. A GM-capable sound source in the DAW (e.g. Logic/GarageBand, a GM plug-in or an external GM synth) therefore picks the right instrument on its own after import; in hosts that ignore Program Changes (Ableton Live), the track and instrument names show which instrument belongs where.
+- **Model download**: each size is downloaded once from Hugging Face on first use into `~/Library/Tonetrace/models/` (Windows: `%LOCALAPPDATA%\Tonetrace\models`) (SHA256-verified); the song can already be played in the meantime, and transcription starts on its own as soon as the model is available. The model menu shows which sizes are already on the computer. **The model weights are CC BY-NC 4.0 – non-commercial use only.**
+- **Project state**: all detected notes with their instruments, the instrument selection, mixer, export tempo and song path are saved; when the project is opened, the song is read from its file again (the notes are not recomputed). A recording is saved together with its audio (mono, 22 kHz).
+- No JUCE; the only third-party code is the VST3 SDK (wrapper) and muscriptor.cpp + ggml (MIT; fetched at build time, pinned commit).
 
-## Systemanforderungen
+## System requirements
 
 **macOS**
 
-- macOS 12 oder neuer; die Transkription braucht **Apple Silicon** (auf Intel läuft das Plug-in, meldet aber „needs an Apple Silicon Mac“)
-- VST3-fähiger Host: Ableton Live 12, FL Studio (macOS) und andere VST3-Hosts
-- einmalig Internet für das Modell (Small 209 MB, Medium 618 MB, Large 2,7 GB) und genug Speicher (Modell plus ca. 200 MB für einen 10-Minuten-Song; Large braucht rund 3 GB Arbeitsspeicher)
+- macOS 12 or later; transcription requires **Apple Silicon** (on Intel the plug-in runs but reports "needs an Apple Silicon Mac")
+- A VST3-capable host: Ableton Live 12, FL Studio (macOS) and other VST3 hosts
+- A one-time internet connection for the model (Small 209 MB, Medium 618 MB, Large 2.7 GB) and enough storage (the model plus about 200 MB for a 10-minute song; Large needs about 3 GB of RAM)
 
 **Windows**
 
-- Windows 10 oder 11, 64 Bit, VST3-fähiger Host (Ableton Live, FL Studio, Reaper, Cubase, Bitwig, Studio One …)
-- für schnelle Transkription eine Grafikkarte mit Vulkan-Treiber (NVIDIA, AMD, Intel; jeder aktuelle Treiber bringt Vulkan mit). Ohne sie rechnet die CPU, das dauert ein Mehrfaches der Songlänge (dann das Small-Modell wählen)
-- Modell-Download und Speicher wie unter macOS; mp3/m4a/flac brauchen Media Foundation (auf „N“-Editionen das Media Feature Pack), wav und aiff gehen immer
+- Windows 10 or 11, 64-bit, a VST3-capable host (Ableton Live, FL Studio, Reaper, Cubase, Bitwig, Studio One …)
+- For fast transcription, a graphics card with a Vulkan driver (NVIDIA, AMD, Intel; every current driver includes Vulkan). Without one, the CPU does the work, which takes several times the song length (choose the Small model in that case)
+- Model download and storage as on macOS; mp3/m4a/flac need Media Foundation (on "N" editions the Media Feature Pack), wav and aiff always work
 
 ## Installation
 
 ### Windows
 
-`Tonetrace-5.2.0-Windows.zip` ganz entpacken und **`Install.cmd`** doppelklicken (fragt nach Administratorrechten). `Tonetrace.vst3` landet in `C:\Program Files\Common Files\VST3`, dem VST3-Standardordner. Danach in der DAW neu scannen. Entfernen mit **`Uninstall.cmd`**; Modelle (`%LOCALAPPDATA%\Tonetrace\models`) und MIDI-Dateien (`Musik\Tonetrace`) bleiben erhalten.
+Extract `Tonetrace-5.2.0-Windows.zip` completely and double-click **`Install.cmd`** (asks for administrator rights). `Tonetrace.vst3` goes to `C:\Program Files\Common Files\VST3`, the standard VST3 folder. Then rescan in the DAW. Remove it with **`Uninstall.cmd`**; models (`%LOCALAPPDATA%\Tonetrace\models`) and MIDI files (`Music\Tonetrace`) are kept.
 
 ### macOS
 
-Aus der ZIP `Tonetrace-5.2.0-macOS.zip` (selbst gebaut legt `./build.sh --release-zip` sie nach `dist/`):
+From the ZIP `Tonetrace-5.2.0-macOS.zip` (when building it yourself, `./build.sh --release-zip` puts it in `dist/`):
 
 ```bash
 unzip Tonetrace-5.2.0-macOS.zip && cd Tonetrace-5.2.0
 ./install.sh
 ```
 
-`install.sh` kopiert `Tonetrace.vst3` nach `~/Library/Audio/Plug-Ins/VST3`, signiert ad hoc und entfernt die Quarantäne.
+`install.sh` copies `Tonetrace.vst3` to `~/Library/Audio/Plug-Ins/VST3`, signs it ad hoc and removes the quarantine attribute.
 
-**Gatekeeper:** Das Bundle ist nur ad hoc signiert und nicht notarisiert. Falls nötig:
+**Gatekeeper:** the bundle is only signed ad hoc and not notarized. If needed:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Tonetrace.vst3
 ```
 
-**Deinstallation:** `./uninstall.sh` (entfernt auch eine alte Live-Bridge aus Tonetrace 4; mit `--logs` zusätzlich den Log-Ordner). Die Modelle in `~/Library/Tonetrace/models/`, die Modellwahl in `~/Library/Tonetrace/model-size` und exportierte MIDI-Dateien in `~/Music/Tonetrace` bleiben erhalten (zum Entfernen den Ordner `~/Library/Tonetrace` löschen).
+**Uninstalling:** `./uninstall.sh` (also removes an old Live bridge from Tonetrace 4; with `--logs` it removes the log folder as well). The models in `~/Library/Tonetrace/models/`, the model choice in `~/Library/Tonetrace/model-size` and exported MIDI files in `~/Music/Tonetrace` are kept (to remove them, delete the `~/Library/Tonetrace` folder).
 
-## Einrichtung im Host
+## Host setup
 
-**Ableton Live:** Einstellungen > Plug-Ins > „VST3-Plug-In-Systemordner verwenden“ einschalten, neu scannen. Tonetrace auf eine beliebige Spur legen (für eine Aufnahme auf die Spur mit dem Audio). Ohne geladenen Song läuft das Audio unverändert durch.
+**Ableton Live:** Settings > Plug-Ins > turn on "Use VST3 Plug-In System Folders", rescan. Put Tonetrace on any track (for a recording, on the track with the audio). Without a loaded song, the audio passes through unchanged.
 
-**FL Studio (macOS):** Options > Manage plugins > Find plugins, Tonetrace in einen Mixer-Slot laden.
+**FL Studio (macOS):** Options > Manage plugins > Find plugins, load Tonetrace into a mixer slot.
 
-## Schnellstart
+## Quick start
 
-1. Tonetrace auf eine Spur legen und das Fenster öffnen.
-2. Einen Song ins Fenster ziehen (oder **Open song…**). Nach wenigen Sekunden erscheint die Wellenform.
-3. **▶** (oder Leertaste) – der Song spielt, während die Noten Abschnitt für Abschnitt erscheinen. Links tauchen die Instrumente auf.
-4. Mit **M**/**S** und den Fadern abhören, mit **ORIG – MIDI** zwischen Original und Noten überblenden. Nur bestimmte Instrumente gewünscht? **ALL ▾** neben „INSTRUMENTS“ anklicken und auswählen. Anderes Modell? **MODEL ▾** oben anklicken.
-5. **EXPORT TEMPO** auf das Songtempo stellen und **Drag MIDI out** in die Arrangement-Ansicht ziehen: eine MIDI-Spur pro Instrument.
+1. Put Tonetrace on a track and open its window.
+2. Drag a song into the window (or use **Open song…**). The waveform appears after a few seconds.
+3. **▶** (or Space) – the song plays while the notes appear section by section. The instruments show up on the left.
+4. Listen with **M**/**S** and the faders, crossfade between the original and the notes with **ORIG – MIDI**. Want only certain instruments? Click **ALL ▾** next to "INSTRUMENTS" and select them. A different model? Click **MODEL ▾** at the top.
+5. Set **EXPORT TEMPO** to the song's tempo and drag **Drag MIDI out** into the arrangement view: one MIDI track per instrument.
 
-### Tasten
+### Keys
 
-| Taste | Wirkung |
+| Key | Action |
 |---|---|
-| Leertaste | Play / Pause |
-| Return | zum Anfang |
-| Cmd+O (Windows: Strg+O) | Song öffnen |
-| Cmd+E (Windows: Strg+E) | MIDI exportieren (speichern) |
-| Cmd+Rad / Pinch (Windows: Strg+Rad) | Zeit-Zoom |
-| Rad, Shift+Rad | Zeilen bzw. Zeit scrollen |
-| Option+Rad (Windows: Alt+Rad) | Zeilenhöhe |
+| Space | Play / Pause |
+| Return | Go to start |
+| Cmd+O (Windows: Ctrl+O) | Open song |
+| Cmd+E (Windows: Ctrl+E) | Export MIDI (save) |
+| Cmd+wheel / pinch (Windows: Ctrl+wheel) | Time zoom |
+| Wheel, Shift+wheel | Scroll rows / time |
+| Option+wheel (Windows: Alt+wheel) | Row height |
 
-## Diagnose und Fehlerbehebung
+## Diagnostics and troubleshooting
 
-- **Log:** `~/Library/Logs/Tonetrace/Tonetrace.log`, Windows: `%LOCALAPPDATA%\Tonetrace\Logs\Tonetrace.log` (1 MB x 3 Dateien, nie vom Audio-Thread geschrieben). Unter Windows steht dort beim Laden des Modells, ob die GPU (`loaded on NVIDIA …`) oder die CPU arbeitet.
-- **Diagnosepanel:** Knopf rechts oben oder im About-Overlay „Diagnostics“: Version/Build, Host, Sample-Rate, DSP-Last, Overruns, Modellstatus („Transcription model“), Bildrate, letzter Fehler, **Copy report**, **Save report…**, **Open log folder**.
-- **„Transcription unavailable“** in der Statuszeile nennt den Grund (Download fehlgeschlagen, Intel-Mac, Datei beschädigt). Der Song bleibt abspielbar.
-- **Plug-in erscheint nicht:** Scan wiederholen, Quarantäne entfernen (siehe Installation).
-- **Absturzberichte** liegen in `~/Library/Logs/DiagnosticReports`; `build.sh` bricht ab, wenn ein Lauf neue `tonetrace_*`-Berichte erzeugt.
+- **Log:** `~/Library/Logs/Tonetrace/Tonetrace.log`, Windows: `%LOCALAPPDATA%\Tonetrace\Logs\Tonetrace.log` (1 MB x 3 files, never written from the audio thread). On Windows, it records when the model loads whether the GPU (`loaded on NVIDIA …`) or the CPU is doing the work.
+- **Diagnostics panel:** button at the top right or "Diagnostics" in the About overlay: version/build, host, sample rate, DSP load, overruns, model status ("Transcription model"), frame rate, last error, **Copy report**, **Save report…**, **Open log folder**.
+- **"Transcription unavailable"** in the status line gives the reason (download failed, Intel Mac, damaged file). The song stays playable.
+- **Plug-in does not appear:** rescan, remove the quarantine attribute (see Installation).
+- **Crash reports** are in `~/Library/Logs/DiagnosticReports`; `build.sh` aborts if a run produces new `tonetrace_*` reports.
 
-## Aus dem Quellcode bauen
+## Building from source
 
-Voraussetzungen: Xcode (clang, codesign, iconutil) und CMake 3.20+. Das VST3 SDK (MIT, nicht im Repository) wird einmalig geklont:
+Requirements: Xcode (clang, codesign, iconutil) and CMake 3.20+. The VST3 SDK (MIT, not in the repository) is cloned once:
 
 ```bash
 mkdir -p external && git clone --depth 1 --branch v3.8.1_build_84 https://github.com/steinbergmedia/vst3sdk.git external/vst3sdk
@@ -112,178 +112,178 @@ cd ../..
 ./build.sh
 ```
 
-| Aufruf | Wirkung |
+| Command | Effect |
 |---|---|
-| `./build.sh` | Build, Unit-Tests, Transkriptionstest (echtes Modell, wenn vorhanden), UI-Test, Benchmark, Installation, Signierung, validator, Hosttest, Screenshots, Absturzbericht-Prüfung |
-| `./build.sh --no-install` | Build, Unit-Tests, Transkriptionstest und UI-Test |
-| `./build.sh --release-zip` | wie `./build.sh`, danach `dist/Tonetrace-5.2.0-macOS.zip` |
+| `./build.sh` | Build, unit tests, transcription test (real model, if present), UI test, benchmark, installation, signing, validator, host test, screenshots, crash report check |
+| `./build.sh --no-install` | Build, unit tests, transcription test and UI test |
+| `./build.sh --release-zip` | Like `./build.sh`, then `dist/Tonetrace-5.2.0-macOS.zip` |
 
-### Windows (Cross-Build aus WSL)
+### Windows (cross-build from WSL)
 
-Gebaut wird unter WSL (oder Linux) mit [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (UCRT, nach `~/opt` entpacken), CMake 3.25+ und Ninja; für die GPU zusätzlich das [Vulkan SDK](https://vulkan.lunarg.com) (`glslc`, Header) und [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) (in das SDK installiert). VST3 SDK wie oben.
+Built under WSL (or Linux) with [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (UCRT, extracted to `~/opt`), CMake 3.25+ and Ninja; for the GPU additionally the [Vulkan SDK](https://vulkan.lunarg.com) (`glslc`, headers) and [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) (installed into the SDK). VST3 SDK as above.
 
 ```bash
-./build-windows.sh                 # Build, Unit-Tests, Transkriptionstest (GPU), UI-Test, validator, Hosttest, Screenshots
-./build-windows.sh --release-zip   # danach dist/Tonetrace-5.2.0-Windows.zip
+./build-windows.sh                 # build, unit tests, transcription test (GPU), UI test, validator, host test, screenshots
+./build-windows.sh --release-zip   # then dist/Tonetrace-5.2.0-Windows.zip
 ```
 
-Unter WSL laufen die Tests direkt als `.exe` auf Windows; auf reinem Linux wird nur gebaut. Ohne Vulkan SDK entsteht eine reine CPU-Version. Das Plug-in braucht keine DLLs außer denen von Windows: die C++-Laufzeit ist eingebunden, Media Foundation und `vulkan-1.dll` werden erst bei Bedarf geladen.
+Under WSL the tests run directly as `.exe` files on Windows; on plain Linux it only builds. Without the Vulkan SDK, a CPU-only version is built. The plug-in needs no DLLs other than those shipped with Windows: the C++ runtime is linked in, and Media Foundation and `vulkan-1.dll` are loaded only when needed.
 
-muscriptor.cpp + ggml werden als arm64-Unterbuild geholt (festes Commit) und per `lipo` mit einem x86_64-Stub vereint. Die Version steht nur in `VERSION`.
+muscriptor.cpp + ggml are fetched as an arm64 sub-build (pinned commit) and combined with an x86_64 stub via `lipo`. The version lives only in `VERSION`.
 
-## Projektstruktur
+## Project structure
 
 ```
-src/vst3/         VST3: Processor, Controller (Parameter, State), Entry/Factory, Editor (NSView / HWND)
-src/core/         Kernel: Dokument (Song, Noten, Transkriptionsstand), Jobs (Laden, Transkription), Audio-Thread (Aufnahme,
-                  Wiedergabe Original + Noten), State, Mixer, Instrumente, Song-Import, Diagnose, Log
-src/analysis/ml/  MuScriptor: Registry und Notenumwandlung (MuScriptorEngine), Download und Laden (MuScriptorTranscriber.mm),
-                  C++23-Brücke (muscriptor/, arm64; Stub für x86_64), Audiodateien über Core Audio (AudioFileDecoder.mm), Resampler
-src/preview/      Noten-Synth (Töne + GM-Drum-Kit, Pegel pro Instrument), lock-freie Notentabelle für den Audio-Thread
-src/midi/         MIDI-Writer (SMF Typ 1) und Export-Planer (eine Spur pro Instrument)
-src/state/        State-Codec v6, Editor-Einstellungen
-src/ui/           Cocoa-Oberfläche: Hauptansicht, Instrumentenleisten, Wellenform, Piano Roll, Bedienelemente, About, Diagnose
-src/ui/win/       Windows-Oberfläche: dieselbe Ansicht auf Direct2D/DirectWrite (eigener kleiner View-Baum)
-cmake/            Mac.cmake, Windows.cmake, MuScriptor-Unterbuild, llvm-mingw-Toolchain
-tests/            Unit-Tests (Fake-Decoder und Fake-Modell mit Abschnitten), Demo-Song für die Werkzeuge
-tools/            mstest (echtes Modell), UI-Test, Screenshots, Benchmark, Hosttest, Logo/Icon, Release-Dateien
+src/vst3/         VST3: processor, controller (parameters, state), entry/factory, editor (NSView / HWND)
+src/core/         Core: document (song, notes, transcription progress), jobs (loading, transcription), audio thread (recording,
+                  playback of original + notes), state, mixer, instruments, song import, diagnostics, log
+src/analysis/ml/  MuScriptor: registry and note conversion (MuScriptorEngine), download and loading (MuScriptorTranscriber.mm),
+                  C++23 bridge (muscriptor/, arm64; stub for x86_64), audio files via Core Audio (AudioFileDecoder.mm), resampler
+src/preview/      Note synth (tones + GM drum kit, level per instrument), lock-free note table for the audio thread
+src/midi/         MIDI writer (SMF type 1) and export planner (one track per instrument)
+src/state/        State codec v6, editor settings
+src/ui/           Cocoa UI: main view, instrument strips, waveform, piano roll, controls, About, diagnostics
+src/ui/win/       Windows UI: the same view on Direct2D/DirectWrite (own small view tree)
+cmake/            Mac.cmake, Windows.cmake, MuScriptor sub-build, llvm-mingw toolchain
+tests/            Unit tests (fake decoder and fake model with sections), demo song for the tools
+tools/            mstest (real model), UI test, screenshots, benchmark, host test, logo/icon, release files
 ```
 
 ## Performance
 
-Gemessen mit `tonetrace_bench` (Release, nativ), Details in `docs/PERFORMANCE.md`:
+Measured with `tonetrace_bench` (release, native), details in `docs/PERFORMANCE.md`:
 
-- Audio-Thread (48 kHz, 64 Frames): Leerlauf 0,01 %, Aufnahme 0,01 %, Song + Noten aller Instrumente 0,3 % im Mittel, Spitze unter 2 % (Ziel: Mittel < 5 %, Spitze < 25 %). Keine Allokation, keine Locks.
-- Speicher: leere Instanz ca. 6 MB, mit einem 10-Minuten-Song ca. 195 MB (plus Modell).
-- Transkription (Medium): unter Windows auf einer RTX 3080 (Vulkan) 15-s-Testausschnitt in 6,4 s inkl. Laden des Modells; auf der CPU (Ryzen 7 5800X) etwa 2,5-mal die Songlänge. Auf dem Mac ca. ein Drittel der Songlänge auf Apple Silicon (5 min Song in ca. 112 s inkl. Laden des Modells), die Noten kommen alle 5 s Audio. 15-s-Testausschnitt inkl. Laden: Small 2,4 s, Medium 5,7 s, Large 19 s.
-- Editor: ein ganzes Bild (1280 × 800, 5 Instrumente, Wiedergabe) ca. 4 ms.
+- Audio thread (48 kHz, 64 frames): idle 0.01 %, recording 0.01 %, song + notes of all instruments 0.3 % on average, peak below 2 % (target: average < 5 %, peak < 25 %). No allocations, no locks.
+- Memory: empty instance about 6 MB, with a 10-minute song about 195 MB (plus the model).
+- Transcription (Medium): on Windows with an RTX 3080 (Vulkan), the 15-second test excerpt in 6.4 s including model loading; on the CPU (Ryzen 7 5800X) about 2.5 times the song length. On the Mac about a third of the song length on Apple Silicon (a 5-minute song in about 112 s including model loading); notes arrive every 5 s of audio. 15-second test excerpt including loading: Small 2.4 s, Medium 5.7 s, Large 19 s.
+- Editor: one full frame (1280 × 800, 5 instruments, playback) about 4 ms.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Ableton Live und FL Studio wurden bei der Entwicklung nicht gestartet: geprüft sind Hosttest, UI-Test, validator und der Transkriptionstest.
-- Das Songtempo wird nicht erkannt: **EXPORT TEMPO** vor dem Export auf das Songtempo stellen (Standard ist das Host-Tempo).
-- Die Instrumente sind die 35 Gruppen des Modells (z. B. „Distorted Guitar“, „Synth Pad“); zwei gleiche Instrumente landen in einer Spur. Mit „Model listens only for these“ kann das Modell Noten nicht gewählter Instrumente den gewählten zuschreiben; „Keep only these“ tut das nie. Das Modell sagt keine Anschlagstärke voraus (alle Noten Velocity 100).
-- Auf rein synthetischen Klängen (nackter Sägezahn, Sinus) ist das Modell unzuverlässig; auf echten Tracks liefert es auch Pad-Akkorde, die man ggf. stummschaltet.
-- Die Noten-Wiedergabe ist ein einfacher Synth zum Abhören, kein Instrument-Sound.
-- Ist die Songdatei beim Öffnen des Projekts nicht mehr da, bleiben die Noten, das Original ist stumm (Hinweis im Banner).
-- Notenbearbeitung (Zeichnen, Verschieben, Undo) gibt es nicht mehr; Projekte aus Tonetrace 4 werden nicht geladen (Hinweis „saved by Tonetrace 4“).
-- Der Editor funktioniert nur, wenn Processor und Controller im selben Prozess laufen (alle gängigen Mac-Hosts).
+- Ableton Live and FL Studio were not launched during development: the host test, UI test, validator and transcription test were checked.
+- The song tempo is not detected: set **EXPORT TEMPO** to the song's tempo before exporting (the default is the host tempo).
+- The instruments are the model's 35 groups (e.g. "Distorted Guitar", "Synth Pad"); two identical instruments end up in one track. With "Model listens only for these", the model may attribute notes of unselected instruments to the selected ones; "Keep only these" never does. The model does not predict velocity (all notes have velocity 100).
+- The model is unreliable on purely synthetic sounds (bare sawtooth, sine); on real tracks it also returns pad chords, which you may want to mute.
+- Note playback is a simple synth for monitoring, not an instrument sound.
+- If the song file is gone when the project is opened, the notes remain and the original is silent (notice in the banner).
+- Note editing (drawing, moving, undo) no longer exists; projects from Tonetrace 4 are not loaded (notice "saved by Tonetrace 4").
+- The editor only works if the processor and controller run in the same process (all common Mac hosts).
 
 ## Changelog
 
-### 5.2.0 für Windows – Tonetrace läuft unter Windows
+### 5.2.0 for Windows – Tonetrace runs on Windows
 
-- **Windows-Version:** VST3 für Windows 10/11 (64 Bit) mit demselben Funktionsumfang wie 5.2.0 auf dem Mac. Die Oberfläche ist ein 1:1-Nachbau auf Direct2D/DirectWrite (Song per Drag & Drop, Drag MIDI out, Dateidialoge, Tooltips, hohe DPI-Werte).
-- **GPU über Vulkan:** die Transkription läuft auf der Grafikkarte (RTX 3080: 15 s Audio in 6,4 s). Ohne Vulkan-Treiber lädt das Plug-in trotzdem und rechnet auf der CPU (Variante für SSE4.2, AVX oder AVX2 wird zur Laufzeit gewählt, Threads begrenzt).
-- **Song-Import:** eigene Leser für wav und aiff, mp3/m4a/flac über Media Foundation; Modell-Download über WinHTTP mit SHA256-Prüfung nach `%LOCALAPPDATA%\Tonetrace`.
-- **Installation:** ZIP mit `Install.cmd` / `Uninstall.cmd` (VST3-Systemordner).
-- **Build und Tests:** `build-windows.sh` (Cross-Build aus WSL mit llvm-mingw) baut und prüft auf Windows: 39 Unit-Tests, Transkriptionstest mit dem echten Modell, UI-Test, Steinberg-validator (47 Tests), Hosttest (auch 200 Editor-Zyklen und 8 parallele Instanzen). Der gemeinsame Kern ist für beide Systeme derselbe.
+- **Windows version:** VST3 for Windows 10/11 (64-bit) with the same features as 5.2.0 on the Mac. The UI is a 1:1 rebuild on Direct2D/DirectWrite (song via drag & drop, Drag MIDI out, file dialogs, tooltips, high DPI).
+- **GPU via Vulkan:** transcription runs on the graphics card (RTX 3080: 15 s of audio in 6.4 s). Without a Vulkan driver the plug-in still loads and computes on the CPU (the SSE4.2, AVX or AVX2 variant is chosen at runtime, threads limited).
+- **Song import:** custom readers for wav and aiff, mp3/m4a/flac via Media Foundation; model download via WinHTTP with SHA256 verification into `%LOCALAPPDATA%\Tonetrace`.
+- **Installation:** ZIP with `Install.cmd` / `Uninstall.cmd` (VST3 system folder).
+- **Build and tests:** `build-windows.sh` (cross-build from WSL with llvm-mingw) builds and tests on Windows: 39 unit tests, transcription test with the real model, UI test, Steinberg validator (47 tests), host test (including 200 editor cycles and 8 parallel instances). The shared core is the same for both systems.
 
-### 5.2.0 – Instrumente bleiben beim MIDI-Export erhalten
+### 5.2.0 – Instruments preserved in the MIDI export
 
-- **Instrumente im Export:** jede Instrumentspur beginnt mit dem GM-Klangnamen (Instrument-Name-Event, z. B. „Electric Bass (finger)“, „Standard Kit“), Bank Select 0/0 und Program Change; die Tempospur trägt GM System On. Ein GM-fähiger Klangerzeuger wählt das Instrument nach dem Import von selbst, ohne Neuzuweisung von Hand. Hosts, die Program Changes ignorieren (Ableton Live), zeigen über Spur- und Instrumentname, welcher Klang hingehört.
-- **Vorhören repariert:** Tonetrace meldet dem Host jetzt einen unendlichen Nachklang (VST3-Tail). Vorher durften Hosts das Plug-in auf einer leeren oder stillen Spur schlafen legen, dann blieb die Wiedergabe von Song und Noten stumm. Liefert ein Host keinen Eingang, wird trotzdem verarbeitet (Stille plus Wiedergabe).
-- **Tests:** 2 neue Host-Prüfungen (Tail, Verarbeitung ohne Eingangsbus), 3 neue Unit-Tests (Instrumente im Export inkl. Rundlauf durch den Parser, alle 128 GM-Namen, Spur ohne Instrument).
+- **Instruments in the export:** every instrument track starts with the GM sound name (Instrument Name event, e.g. "Electric Bass (finger)", "Standard Kit"), Bank Select 0/0 and a Program Change; the tempo track carries GM System On. A GM-capable sound source picks the instrument on its own after import, without manual reassignment. Hosts that ignore Program Changes (Ableton Live) show through the track and instrument names which sound belongs where.
+- **Monitoring fixed:** Tonetrace now reports an infinite tail to the host (VST3 tail). Previously hosts were allowed to put the plug-in to sleep on an empty or silent track, and playback of the song and notes stayed silent. If a host provides no input, processing still happens (silence plus playback).
+- **Tests:** 2 new host checks (tail, processing without an input bus), 3 new unit tests (instruments in the export including a round trip through the parser, all 128 GM names, a track without an instrument).
 
-### 5.1.0 – Modell- und Instrumentauswahl
+### 5.1.0 – Model and instrument selection
 
-- **Modellgröße wählbar:** Menü an der Modellanzeige oben: Small (209 MB), Medium (618 MB, Standard) oder Large (2,7 GB), jeweils mit eigenem Download (SHA256-geprüft) und Anzeige, ob die Größe schon auf dem Mac ist. Die Wahl gilt global und bleibt gespeichert; ein geladener Song wird sofort neu analysiert, während er weiterspielt. In schmalen Fenstern wird die Anzeige kürzer („MEDIUM ▾“) statt zu verschwinden.
-- **Instrumente einzeln wählbar:** Auswahl mit allen 35 Instrumenten des Modells nach Familien (Familie als Ganzes umschaltbar, All/None, Escape/Return). „Keep only these“ filtert die volle Analyse sofort; „Model listens only for these“ beschränkt das Modell selbst (MuScriptor-Konditionierung) und analysiert neu. Strips, Piano Roll, Wiedergabe und Export zeigen nur die gewählten Instrumente.
-- **Neuanalyse:** neue Analyse desselben Songs ohne Neuladen; Aktualisierungen einer abgelösten Analyse werden verworfen.
-- **State v7:** Instrumentauswahl, Modus und alle erkannten Noten (die Auswahl lässt sich nach dem Öffnen eines Projekts ändern); v6-Projekte (5.0) laden weiter.
-- **Tests:** 9 neue Unit-Tests (Auswahl, Modellgrößen, Filter ohne Neuanalyse, Fokus mit Neuanalyse, verworfene Spät-Updates, State v7/v6), 13 neue UI-Prüfungen, mstest prüft Bass + Drums mit dem echten Modell und lädt optional weitere Größen (Small und Large auf dem 15-s-Testausschnitt: 451 bzw. 466 Noten, Gitarre, Bass, Drums).
+- **Selectable model size:** menu on the model display at the top: Small (209 MB), Medium (618 MB, default) or Large (2.7 GB), each with its own download (SHA256-verified) and an indication of whether that size is already on the Mac. The choice is global and remembered; a loaded song is re-analyzed immediately while it keeps playing. In narrow windows the display gets shorter ("MEDIUM ▾") instead of disappearing.
+- **Individually selectable instruments:** a selection with all 35 instruments of the model grouped by family (a family can be toggled as a whole, All/None, Escape/Return). "Keep only these" filters the full analysis immediately; "Model listens only for these" restricts the model itself (MuScriptor conditioning) and analyzes again. Strips, piano roll, playback and export show only the selected instruments.
+- **Re-analysis:** a new analysis of the same song without reloading it; updates from a superseded analysis are discarded.
+- **State v7:** instrument selection, mode and all detected notes (the selection can be changed after opening a project); v6 projects (5.0) still load.
+- **Tests:** 9 new unit tests (selection, model sizes, filtering without re-analysis, focus with re-analysis, discarded late updates, state v7/v6), 13 new UI checks; mstest checks bass + drums with the real model and optionally loads further sizes (Small and Large on the 15-second test excerpt: 451 and 466 notes respectively, guitar, bass, drums).
 
-### 5.0.0 – Neugestaltung nach NeuralNote
+### 5.0.0 – Redesign after NeuralNote
 
-- **Nur noch die funktionierende Erkennung:** MuScriptor ist die einzige Notenerkennung. Classic- und Neural-Engine (Spektrogramm-Analyse, Pitch-Lines, Basic Pitch/CoreML), Notenbearbeitung mit Undo, Snap/Magnet/Tuning, Quick Grab, Live-Bridge und Sampler-Spur sind entfernt.
-- **Oberfläche wie NeuralNote:** Transportleiste (Zurück, Play/Pause, Folgen, Aufnahme, Zeit, Modellstatus, ORIG–MIDI, Lautstärke, Mute), Instrumentenleisten mit Chip, Notenzahl, Tonumfang, M/S, Fader und Pegel, Master-Pegel, Songkopf mit Export-Tempo, Export und Drag MIDI out, Wellenform mit Zeitlineal, Piano Roll mit Instrumentfarben, Statuszeile mit Fortschritt und Zoom. Das Spektrogramm in der Mitte ist entfallen.
-- **Streaming:** jeder 5-s-Abschnitt des Modells landet sofort im Dokument; der Song ist abspielbar, sobald er dekodiert ist; das Modell wird bei Bedarf geladen und die Transkription startet von selbst nach dem Download.
-- **Wiedergabe:** Original (Stereo) und Noten-Synth mit GM-Drum-Kit, Mute/Solo/Fader pro Instrument, sample-genaue Notenstarts, Pegel pro Instrument; ohne Allokation im Audio-Thread (Test mit Allokationszähler, auch während Noten nachkommen).
-- **State v6:** Parameter (Record, Mix, Volume, Mute input, Bypass), Mixer, Export-Tempo, Dokument; Song wird von der Datei neu gelesen, Aufnahmen behalten ihr Audio.
-- **Speicher:** Dekodieren direkt in 16 Bit, das Modell bekommt ein Mono-16-kHz-Signal ohne Float-Kopie des ganzen Songs (10-Minuten-Song 195 statt 411 MB).
-- **Tests:** neue Unit-Tests (Streaming mit gestaffeltem Fake-Modell, Wiedergabe während der Analyse, Mixer, Aufnahme, Abbruch, Warten auf den Modell-Download, State v6, Echtzeit-Sicherheit), neuer UI-Test (47 Prüfungen), mstest lädt den Testausschnitt als Song über Core Audio und prüft Streaming, Wiedergabe und Mehrspur-MIDI mit dem echten Modell.
+- **Only the recognizer that works:** MuScriptor is the only note recognizer. The Classic and Neural engines (spectrogram analysis, pitch lines, Basic Pitch/CoreML), note editing with undo, Snap/Magnet/Tuning, Quick Grab, the Live bridge and the sampler track have been removed.
+- **UI like NeuralNote:** transport bar (back, play/pause, follow, record, time, model status, ORIG–MIDI, volume, mute), instrument strips with chip, note count, pitch range, M/S, fader and meter, master meter, song header with export tempo, Export and Drag MIDI out, waveform with time ruler, piano roll with instrument colors, status line with progress and zoom. The spectrogram in the middle is gone.
+- **Streaming:** each 5-second section from the model lands in the document immediately; the song is playable as soon as it is decoded; the model is loaded on demand and transcription starts on its own after the download.
+- **Playback:** original (stereo) and note synth with GM drum kit, mute/solo/fader per instrument, sample-accurate note starts, level per instrument; no allocations on the audio thread (tested with an allocation counter, also while notes keep arriving).
+- **State v6:** parameters (Record, Mix, Volume, Mute input, Bypass), mixer, export tempo, document; the song is re-read from its file, recordings keep their audio.
+- **Memory:** decoding directly to 16 bit; the model receives a mono 16 kHz signal without a float copy of the whole song (10-minute song 195 instead of 411 MB).
+- **Tests:** new unit tests (streaming with a staggered fake model, playback during analysis, mixer, recording, cancellation, waiting for the model download, state v6, real-time safety), a new UI test (47 checks); mstest loads the test excerpt as a song via Core Audio and checks streaming, playback and multi-track MIDI with the real model.
 
-### 4.7.0 – Ganzer Song, eine MIDI-Spur pro Instrument
+### 4.7.0 – Whole song, one MIDI track per instrument
 
-- **Song-Import:** **Load Song…** und Drag & Drop einer Audiodatei (Core Audio: wav, aiff, mp3, m4a, flac, caf; bis 10 min) ersetzen die Aufnahme. Der Song wird wie eine Aufnahme analysiert (Spektrum, Linien, Tonart) und danach vollständig von MuScriptor transkribiert; Fortschritt und Cancel über den Grab-Knopf, Undo stellt das vorige Dokument wieder her.
-- **Instrumente:** jede Note trägt ihr Instrument (GM-Program bzw. Drums). Farbe pro Instrumentfamilie in der Map, Instrumentname im Hover-Label, Rechtsklick → **Select instrument**. Gleiche Töne zweier Instrumente werden nicht mehr zusammengelegt.
-- **MIDI:** sobald Noten ein Instrument tragen, schreibt der Export eine Spur pro Instrument (Name, Program Change, Drums auf Kanal 10, bis 15 Melodiekanäle, darüber geteilt), bei Songs ab Songanfang und als „<Song> Tonetrace <BPM>bpm.mid“. Aufnahmen ohne Instrumente exportieren unverändert eine Spur. Neu: ein Note-off liegt nie hinter dem nächsten Note-on derselben Taste (vorher konnten bei direkt aufeinander folgenden Noten durch Rundung Noten verloren gehen).
-- **State v5:** Instrument pro Note und Songname; v4/v3 laden weiter. Wellenform und Audio werden weggelassen, wenn sie zu groß für den State sind (statt das Laden scheitern zu lassen).
-- **Tests:** 13 neue Unit-Tests (Instrumente, Mehrspur-MIDI, Kanalvergabe, State v5, Import mit Fake-Decoder und Fake-Modell, Fallback, Abbruch); `tonetrace_mstest` lädt den Testausschnitt jetzt zusätzlich als Song über Core Audio und das echte Modell (Distorted Guitar, Bass, Drums; eine Spur je Instrument).
+- **Song import:** **Load Song…** and drag & drop of an audio file (Core Audio: wav, aiff, mp3, m4a, flac, caf; up to 10 min) replace the recording. The song is analyzed like a recording (spectrum, lines, key) and then fully transcribed by MuScriptor; progress and Cancel via the Grab button, Undo restores the previous document.
+- **Instruments:** each note carries its instrument (GM program or drums). One color per instrument family in the map, instrument name in the hover label, right-click → **Select instrument**. Identical pitches from two instruments are no longer merged.
+- **MIDI:** as soon as notes carry an instrument, the export writes one track per instrument (name, Program Change, drums on channel 10, up to 15 melodic channels, shared beyond that), for songs starting at the beginning of the song and named "<Song> Tonetrace <BPM>bpm.mid". Recordings without instruments still export a single track as before. New: a note-off never lies after the next note-on of the same key (previously, rounding could lose notes that directly followed one another).
+- **State v5:** instrument per note and song name; v4/v3 still load. Waveform and audio are omitted if they are too large for the state (instead of making loading fail).
+- **Tests:** 13 new unit tests (instruments, multi-track MIDI, channel allocation, state v5, import with fake decoder and fake model, fallback, cancellation); `tonetrace_mstest` now additionally loads the test excerpt as a song via Core Audio and the real model (Distorted Guitar, Bass, Drums; one track per instrument).
 
-### 4.6.0 – Engine MuScriptor (optional)
+### 4.6.0 – MuScriptor engine (optional)
 
-- **Erkennung:** dritte Quick-Grab-Engine **MuScriptor** (muscriptor.cpp, Modell `medium`): alle Instrumente eines Mixes inklusive Drums, Drum-Treffer als 1/16-Noten (nie in den nächsten Treffer derselben Trommel). Der Quick-Grab-Regler wirkt bei MuScriptor nicht (das Modell hat keine Schwelle). Am Referenzfenster 156,83 s: 4 von 8 Zeilen, F2 99 % (Classic 2/8, Neural 3/8); Messung in `docs/RESULT-4.5-erkennung.md`.
-- **Modell:** Download (620 MB) beim ersten Auswählen der Engine im Hintergrund, SHA256-geprüft, nach `~/Library/Tonetrace/models/`; Fortschritt im Hinweis-Banner und im Diagnosepanel („MuScriptor engine“). Gewichte CC BY-NC 4.0 (nur nicht-kommerziell), nicht im Plugin enthalten.
-- **Build:** muscriptor.cpp + ggml als arm64-Unterbuild (festes Commit), per `lipo` mit einem x86_64-Stub vereint; auf Intel-Macs meldet die Engine „needs Apple Silicon“ und Classic läuft. Neuer Test `tonetrace_mstest` (echtes Modell auf dem Testausschnitt von muscriptor.cpp: Plugin-Weg = direkter Aufruf, schneller als Echtzeit, Stille), übersprungen solange das Modell fehlt.
-- **Robustheit:** Die Modellgewichte werden vor dem Abbau der Metal-Geräte von ggml freigegeben (sonst Absturz beim Beenden des Hosts). Editor-State bleibt v5, das Engine-Byte nimmt jetzt 0/1/2 auf.
+- **Recognition:** a third Quick Grab engine, **MuScriptor** (muscriptor.cpp, model `medium`): all instruments of a mix including drums, drum hits as 1/16 notes (never overlapping the next hit of the same drum). The Quick Grab slider has no effect with MuScriptor (the model has no threshold). On the 156.83 s reference window: 4 of 8 rows, F2 99 % (Classic 2/8, Neural 3/8); measurement in `docs/RESULT-4.5-erkennung.md`.
+- **Model:** download (620 MB) in the background the first time the engine is selected, SHA256-verified, into `~/Library/Tonetrace/models/`; progress in the notice banner and in the diagnostics panel ("MuScriptor engine"). Weights CC BY-NC 4.0 (non-commercial only), not included in the plug-in.
+- **Build:** muscriptor.cpp + ggml as an arm64 sub-build (pinned commit), combined with an x86_64 stub via `lipo`; on Intel Macs the engine reports "needs Apple Silicon" and Classic runs. New test `tonetrace_mstest` (real model on the muscriptor.cpp test excerpt: plug-in path = direct call, faster than real time, silence), skipped while the model is missing.
+- **Robustness:** the model weights are released before ggml tears down the Metal devices (otherwise a crash when the host quits). Editor state stays v5; the engine byte now takes 0/1/2.
 
 
-### 4.5.0 – Engine Neural (optional)
+### 4.5.0 – Neural engine (optional)
 
-- **Erkennung:** zweite Quick-Grab-Engine **Neural** mit dem Modell Basic Pitch (Spotify, Apache-2.0) über CoreML, im Optionen-Popover umschaltbar (**Engine: Classic / Neural**, Editor-State v5, ältere States laden mit Classic). Eigener Decoder (Hysterese, Onset-Spitzen, Brücken bis 1/8 Note), danach die Tonetrace-Regeln: Mindestlänge 1/16 bei Host-BPM, keine kurzen tiefen Noten auf dem Kick, der Quick-Grab-Regler setzt die Aktivierungsschwelle (0 % = 0,6, 100 % = 0,35).
-- **Messung:** Referenz-Track F2 72 % statt 24 %, F1 in einem Stück, False Positives 5 statt 11; Techno-Mixes Note-F1 0,61 bis 0,75 statt 0,44 bis 0,60 und Fragmentierung höchstens 1,04; weißes Rauschen weniger Noten. Die Abnahme für den Standard (6 von 8 Zeilen, Dauer-F1 >= 0,85 in allen Techno-Mixes, alte Mixes >= 4.4.1) ist verfehlt, deshalb bleibt **Classic Standard**. Details in `docs/ACCURACY.md`.
-- **Robustheit:** ohne Modell, bei CoreML-Fehlern oder ohne gespeichertes Audio läuft Classic, mit Hinweis-Banner und Eintrag im Log; das Diagnosepanel zeigt den Status der Engine. Das Modell lädt erst beim ersten Neural-Grab im Hintergrund-Thread, der Audio-Thread ist unverändert.
-- **Tests:** 126 Unit-Tests (neu: Resampler, Decoder, Fensterung, Tempo- und Kick-Regeln, Rückfall auf Classic, Editor-State v5) und ein Modelltest mit dem echten Modell (`tonetrace_mltest`: F1 gehalten plus F2 mit eigenen Anschlägen, Stille, Echtzeitfaktor 0,015).
+- **Recognition:** a second Quick Grab engine, **Neural**, using the Basic Pitch model (Spotify, Apache-2.0) via CoreML, switchable in the options popover (**Engine: Classic / Neural**, editor state v5, older states load with Classic). Custom decoder (hysteresis, onset peaks, bridging gaps up to 1/8 note), followed by the Tonetrace rules: minimum length 1/16 at host BPM, no short low notes on the kick, the Quick Grab slider sets the activation threshold (0 % = 0.6, 100 % = 0.35).
+- **Measurement:** reference track F2 72 % instead of 24 %, F1 in one piece, false positives 5 instead of 11; techno mixes note F1 0.61 to 0.75 instead of 0.44 to 0.60 and fragmentation at most 1.04; fewer notes on white noise. The acceptance criteria for making it the default (6 of 8 rows, duration F1 >= 0.85 in all techno mixes, old mixes >= 4.4.1) were not met, so **Classic remains the default**. Details in `docs/ACCURACY.md`.
+- **Robustness:** without the model, on CoreML errors or without stored audio, Classic runs, with a notice banner and a log entry; the diagnostics panel shows the engine status. The model loads only on the first Neural grab, on a background thread; the audio thread is unchanged.
+- **Tests:** 126 unit tests (new: resampler, decoder, windowing, tempo and kick rules, fallback to Classic, editor state v5) and a model test with the real model (`tonetrace_mltest`: F1 sustained plus F2 with its own attacks, silence, real-time factor 0.015).
 
-### 4.4.1 – Oktavnoten mit eigenen Anschlägen
+### 4.4.1 – Octave notes with their own attacks
 
-- **Erkennung:** Ein Kandidat im Oberton-Abstand (Oktave, Quinte darüber usw.) zu einem stärkeren tieferen Ton wird nicht mehr automatisch als Oberton verworfen: setzt er nicht gemeinsam mit diesem ein und aus (Onset und Ende beide innerhalb von 60 ms), bleibt er eine eigene Note (Quick Grab, zweiter Durchlauf mit exakter Oberton-Subtraktion). Im Referenz-Track steigt die F2-Überdeckung von ca. 24 auf 36 %, das Ziel 70 % bleibt verfehlt. Gates, Rauschen und alte Mixes unverändert (F1 weiter >= 4.3 in allen Zeilen). Details in `docs/ACCURACY.md`.
-- **Tests:** 115 Unit-Tests (neu: Oktavnote mit eigenen Anschlägen neben gehaltenem Bass).
+- **Recognition:** a candidate at a harmonic interval (octave, fifth above, etc.) from a stronger lower tone is no longer automatically discarded as an overtone: if it does not start and end together with that tone (onset and end both within 60 ms), it stays a note of its own (Quick Grab, second pass with exact overtone subtraction). On the reference track, F2 coverage rises from about 24 to 36 %; the 70 % target is still missed. Gates, noise and old mixes unchanged (F1 still >= 4.3 in all rows). Details in `docs/ACCURACY.md`.
+- **Tests:** 115 unit tests (new: octave note with its own attacks next to a sustained bass).
 
-### 4.4.0 – Halte-Erkennung, Breitformat-Oberfläche
+### 4.4.0 – Sustain detection, widescreen UI
 
-- **Erkennung (Quick Grab):** neue Halte-Erkennung (`src/analysis/SustainGrab.cpp`).
-  - *Hysterese* (aus bei T_on − 7,5 dB statt einer Schwelle) und *Median über 116 ms*: Töne flackern nicht mehr um die Schwelle.
-  - *Pump-Kompensation*: Täler bis 20 dB beenden keinen Ton, ab 6 dB nur bei neuem Anschlag; Lücken bis 1/8 Note bei Host-BPM werden überbrückt (Sidechain-Dips von 6 bis 12 dB).
-  - *Drum-Frames als unbekannt*: der Transienten-Gate und die HPSS-Maske schneiden gehaltene Töne nicht mehr an jedem Schlag ab; die Kick (Beat-Raster, Pulsprüfung) wird erkannt und nicht zur Note.
-  - *Bass-Grundton* aus langen Fenstern (0,74 s für C1 bis B1, 0,37 s für C2 bis B2) und Oberton-Auslöschung mit Toleranz.
-  - *Geisternoten- und Rausch-Filter*: schwache Stücke neben deutlich stärkeren Noten (Leckage, Unterharmonische) und Stücke ohne Spektralspitze (Rauschen, Hi-Hat-Reste) werden verworfen.
-  - *Schwelle relativ zum Oktavband* (global begrenzt), *Mindestlänge* 1/16 Note bei Host-BPM (Fallback 120 ms).
-  - Warum: 4.3 verlor gehaltene Bassnoten und zerschnitt Pads im Techno; Zahlen (Fragmentierung, Dauer-F1, alte Mixes, Referenz-Track) in `docs/ACCURACY.md`.
-- **Oberfläche:** Breitformat 1280 × 720 (Minimum 1024 × 600), Kopfzeile (Logo, Status Key · BPM · Tuning · Notenzahl, Hilfe, Snap, Ansicht, Optionen, Info), links Klaviatur und große Map über die volle Höhe, rechts eine 200-px-Leiste (Gain, Range, Speed, Quick Grab, Record, Reset, Preview, Drag MIDI hervorgehoben, Save .mid, New Sampler Track, Undo/Redo). Sekundäre Schalter im Optionen-Popover. Standard-Zoom **Fit** (die ganze Aufnahme füllt die Breite), keine Statusleiste. Ruhige Optik: Graupalette und eine Akzentfarbe (Türkis), flache Buttons, 8-px-Raster.
-- **State:** unverändert (Format und Parameter-IDs stabil, Projekte aus 4.2 und 4.3 laden); ältere Fenstergrößen unter dem neuen Minimum werden angehoben.
-- **Tests:** 114 Unit-Tests (neu: Techno-Mixes, Fragmentierung, Bass-Auflösung, Hysterese, Kick-Puls, Mindestlänge, stabile Parameter-IDs), 12 Python-Tests, UI-Test mit Layout-Prüfung bei 1280 × 720 und 1024 × 600 (keine Überlappung, nichts außerhalb) und Popover.
-- **Werkzeuge:** `tools/accuracy.sh` und `tools/accuracy.cpp` (Mixes, Fensterscan und Referenzvergleich).
+- **Recognition (Quick Grab):** new sustain detection (`src/analysis/SustainGrab.cpp`).
+  - *Hysteresis* (off at T_on − 7.5 dB instead of a single threshold) and a *116 ms median*: tones no longer flicker around the threshold.
+  - *Pump compensation*: dips of up to 20 dB do not end a tone, and from 6 dB only with a new attack; gaps up to 1/8 note at host BPM are bridged (sidechain dips of 6 to 12 dB).
+  - *Drum frames treated as unknown*: the transient gate and the HPSS mask no longer cut sustained tones off at every hit; the kick (beat grid, pulse check) is detected and not turned into a note.
+  - *Bass fundamental* from long windows (0.74 s for C1 to B1, 0.37 s for C2 to B2) and overtone cancellation with tolerance.
+  - *Ghost note and noise filters*: weak fragments next to much stronger notes (leakage, subharmonics) and fragments without a spectral peak (noise, hi-hat residue) are discarded.
+  - *Threshold relative to the octave band* (globally bounded), *minimum length* 1/16 note at host BPM (fallback 120 ms).
+  - Why: 4.3 lost sustained bass notes and chopped up pads in techno; numbers (fragmentation, duration F1, old mixes, reference track) in `docs/ACCURACY.md`.
+- **UI:** widescreen 1280 × 720 (minimum 1024 × 600), header (logo, status Key · BPM · Tuning · note count, Help, Snap, View, Options, Info), keyboard and large map on the left at full height, a 200 px panel on the right (Gain, Range, Speed, Quick Grab, Record, Reset, Preview, Drag MIDI highlighted, Save .mid, New Sampler Track, Undo/Redo). Secondary switches in the options popover. Default zoom **Fit** (the whole recording fills the width), no status bar. Calm look: gray palette and one accent color (turquoise), flat buttons, 8 px grid.
+- **State:** unchanged (format and parameter IDs stable, projects from 4.2 and 4.3 load); older window sizes below the new minimum are raised.
+- **Tests:** 114 unit tests (new: techno mixes, fragmentation, bass resolution, hysteresis, kick pulse, minimum length, stable parameter IDs), 12 Python tests, UI test with layout checks at 1280 × 720 and 1024 × 600 (no overlap, nothing out of bounds) and popover.
+- **Tools:** `tools/accuracy.sh` and `tools/accuracy.cpp` (mixes, window scan and reference comparison).
 
-### 4.3.0 – volles Spektrogramm, freie Noten, Sampler-Spur in Live
+### 4.3.0 – Full spectrogram, free notes, sampler track in Live
 
-- **Ansicht Spectrum (Standard) / Lines:** volles, fein aufgelöstes Spektrogramm (8 Bins pro Halbton, Mehrfachauflösung, Interpolation, Heat-Skala bis Weiß), gekachelt und gecacht; Lines ist die Ansicht aus 4.2. Hide drums und Fundamentals sind in der Spectrum-Ansicht standardmäßig aus und dunkeln nur ab (ca. 30 %).
-- **Freie Noten:** Standard-Snap 1/16 (Onset bleibt Option), Magnet standardmäßig aus und nur beim Neuzeichnen aktiv, `Alt` kehrt Snap und Magnet um. Verschieben und Längenänderung sind nie an Linien oder Onsets gebunden. Klick und Ziehen zeichnen immer eine Note; Click-to-grab nur mit dem neuen Schalter **Grab on click** (Standard aus). Notenbalken dünn (5 bis 6 px) und türkis-grün.
-- **Erkennung wie v3:** Quick Grab nutzt die v3-Analyse (Salienz und Segmentierung auf dem harmonischen Anteil), Segmente ab 120 ms; die feine Tonhöhe dient nur der Cent-Bestimmung. Messbarer Vergleich mit v3 in `docs/ACCURACY.md` (F1 in jedem Mix mindestens so gut), Werkzeug `tools/compare_v3.sh`.
-- **Live-Bridge:** neuer Ordner `live-bridge/TonetraceBridge` (MIDI Remote Script), Knopf **New Sampler Track**, Schalter **Sampler track on Drag**, Statusanzeige **Live bridge**, Datei-Protokoll in `~/Library/Application Support/Tonetrace/bridge`. `build.sh` und `install.sh` installieren die Bridge, `uninstall.sh` entfernt sie.
-- **State:** Editor-State v4 (liest v1 bis v3), Projekte aus 4.2 laden unverändert (Spectrum-Ansicht, Onset und Magnet bleiben wie gespeichert).
-- **Tests:** 106 Unit-Tests (neu: Standardwerte, freies Zeichnen und Verschieben in energielose Zeilen, 4.2-State, feines Spektrum, 120-ms-Filter, Bridge-Client), 12 Python-Tests für das Remote Script, UI-Test mit freiem Zeichnen und Verschieben in energielose Zeilen.
+- **Spectrum view (default) / Lines:** full, finely resolved spectrogram (8 bins per semitone, multi-resolution, interpolation, heat scale up to white), tiled and cached; Lines is the view from 4.2. Hide drums and Fundamentals are off by default in the Spectrum view and only darken (about 30 %).
+- **Free notes:** default snap 1/16 (Onset remains an option), Magnet off by default and only active when drawing new notes, `Alt` inverts Snap and Magnet. Moving and resizing are never tied to lines or onsets. Click and drag always draws a note; click-to-grab only with the new switch **Grab on click** (off by default). Note bars are thin (5 to 6 px) and turquoise-green.
+- **Recognition like v3:** Quick Grab uses the v3 analysis (salience and segmentation on the harmonic component), segments from 120 ms; the fine pitch is used only to determine cents. Measurable comparison with v3 in `docs/ACCURACY.md` (F1 at least as good in every mix), tool `tools/compare_v3.sh`.
+- **Live bridge:** new folder `live-bridge/TonetraceBridge` (MIDI Remote Script), button **New Sampler Track**, switch **Sampler track on Drag**, status display **Live bridge**, file-based protocol in `~/Library/Application Support/Tonetrace/bridge`. `build.sh` and `install.sh` install the bridge, `uninstall.sh` removes it.
+- **State:** editor state v4 (reads v1 to v3), projects from 4.2 load unchanged (Spectrum view, Onset and Magnet stay as saved).
+- **Tests:** 106 unit tests (new: default values, free drawing and moving into rows without energy, 4.2 state, fine spectrum, 120 ms filter, bridge client), 12 Python tests for the Remote Script, UI test with free drawing and moving into rows without energy.
 
-### 4.2.0 – glühende Note-Map
+### 4.2.0 – Glowing note map
 
-- Töne sind leuchtende Heat-Streifen: Kern ca. 2 px (weiß-gelb), gaussförmiger Schein bis ca. 8 px und ein dunkelroter/violetter Hauch um starke Linien, additiv überblendet. Farbskala schwarz, dunkelviolett, magenta, rot, orange, gelb, weiß. Die Helligkeit folgt dem Pegel jedes Frames (mit leichter Textur). Schwache Teiltöne und Obertöne (bei *Fundamentals*) sind blasse, dünne violett-blaue Linien. Gain und Range steuern Helligkeit und Kontrast.
-- Das Glow-Rendering läuft in den gecachten Kachel-Bitmaps (vorberechnete Gauss-Profile, Colormap-LUT, 4 Subpixel-Phasen); der Audio-Thread ist unverändert.
-- Zeilenraster fast schwarz: keine Streifen für schwarze Tasten, nur eine dezente Linie bei C und eine sehr leise zwischen E und F. Zeilen-Hover bleibt, dezenter.
-- Klaviatur schmal (14 px Tastenstreifen, C-Labels links davon); die aktive Taste leuchtet türkis. Die Map ist 16 px breiter.
-- Noten sind flache grüne Balken (#2FBF5B, 5 bis 7 px, ohne Rahmen), ausgewählte orange (#FF9F43), die Ghost-Note ein halbtransparenter Balken. Der Name erscheint nur bei Hover oder Auswahl neben dem Balken. Hover-Label und Segment-Outline mit dünner heller Linie.
-- Waveform-Spur kompakt (44 px) in gedämpftem Türkis; neuer Toggle **Wave** im Optionen-Popover (Standard an, Editor-State v3, liest v1 und v2).
-- Tests: 90 Unit-Tests (neu: Colormap-LUT, Glow-Profil, Wave-Toggle-State); Versionsprüfungen der Tools folgen der VERSION-Datei.
+- Tones are glowing heat stripes: a core of about 2 px (white-yellow), a Gaussian glow up to about 8 px and a dark red/violet haze around strong lines, blended additively. Color scale black, dark violet, magenta, red, orange, yellow, white. Brightness follows the level of each frame (with slight texture). Weak partials and overtones (with *Fundamentals*) are faint, thin violet-blue lines. Gain and Range control brightness and contrast.
+- Glow rendering runs in the cached tile bitmaps (precomputed Gaussian profiles, colormap LUT, 4 subpixel phases); the audio thread is unchanged.
+- Row grid almost black: no stripes for black keys, only a subtle line at C and a very faint one between E and F. Row hover remains, more subtle.
+- Narrow keyboard (14 px key strip, C labels to its left); the active key lights up turquoise. The map is 16 px wider.
+- Notes are flat green bars (#2FBF5B, 5 to 7 px, no border), selected ones orange (#FF9F43), the ghost note a semi-transparent bar. The name appears next to the bar only on hover or selection. Hover label and segment outline with a thin light line.
+- Compact waveform lane (44 px) in muted turquoise; new **Wave** toggle in the options popover (on by default, editor state v3, reads v1 and v2).
+- Tests: 90 unit tests (new: colormap LUT, glow profile, wave toggle state); the tools' version checks follow the VERSION file.
 
-### 4.1.0 – präzise Note-Map
+### 4.1.0 – Precise note map
 
-- Die Map zeigt dünne, scharfe Peak-Linien auf der exakten Tonhöhe statt ganzer Halbton-Balken (Peak-Map, Mehrfachauflösung, parabolische Interpolation, Peak-Tracking mit ±40 ct und Lücken bis 2 Frames). Die alte Heatmap bleibt als Rückfall für Aufnahmen ohne Linien.
-- Neu: Click-to-grab, Ghost-Note, Hover-Label mit Cent-Abweichung, Zeilen-Hervorhebung und Tasten-Leuchten, Segment-Outline, kurzes Aufleuchten der Linie nach dem Anlegen.
-- Neu: **Fundamentals** (Obertöne abdunkeln), **Tuning-Erkennung** mit **Align** und manuellem Trim (±50 ct), Snap-Modus **Onset** (Standard) mit eigener Onset-Erkennung (Spectral Flux, 6 ms Raster).
-- Magnet und Quick Grab nutzen die Linien statt der Zeilenenergie. Gezeichnete Noten sind schmaler und mittig in der Zeile.
-- Piano-Roll-Raster, neue Bedienelemente (Fundamentals, Align, Tuning) mit Tooltips und Statuszeile; Snap-Liste um *Onset* erweitert.
-- State: Format unverändert (v4), Editor-State v2 (liest v1), Projekte aus 4.0 laden weiter.
-- Tests: 84 Unit-Tests (neu: Tuning ±3 ct, Peak-Genauigkeit ≤ 5 ct, Halbton-Trennung E2/F2 und C5/C#5, Obertöne ≤ 25 %, Vibrato, Click-to-grab ±30 ms, Onset-Snap ±15 ms, Migration), UI-Test mit Hover-Label, Ghost und Click-to-grab.
+- The map shows thin, sharp peak lines at the exact pitch instead of whole semitone bars (peak map, multi-resolution, parabolic interpolation, peak tracking with ±40 ct and gaps up to 2 frames). The old heatmap remains as a fallback for recordings without lines.
+- New: click-to-grab, ghost note, hover label with cent deviation, row highlighting and key glow, segment outline, a brief flash of the line after a note is created.
+- New: **Fundamentals** (darken overtones), **tuning detection** with **Align** and manual trim (±50 ct), snap mode **Onset** (default) with its own onset detection (spectral flux, 6 ms grid).
+- Magnet and Quick Grab use the lines instead of the row energy. Drawn notes are narrower and centered in the row.
+- Piano roll grid, new controls (Fundamentals, Align, Tuning) with tooltips and status line; the snap list gains *Onset*.
+- State: format unchanged (v4), editor state v2 (reads v1), projects from 4.0 still load.
+- Tests: 84 unit tests (new: tuning ±3 ct, peak accuracy ≤ 5 ct, semitone separation E2/F2 and C5/C#5, overtones ≤ 25 %, vibrato, click-to-grab ±30 ms, onset snap ±15 ms, migration), UI test with hover label, ghost and click-to-grab.
 
 ### 4.0.0
 
-Map & Draw: Live-Spektrogramm, Noten zeichnen, MIDI-Export, Preview, Diagnose (siehe oben).
+Map & Draw: live spectrogram, note drawing, MIDI export, preview, diagnostics (see above).
 
-## Lizenzhinweise
+## License notes
 
-Der Quellcode von Tonetrace steht unter der **MIT-Lizenz** (siehe `LICENSE`): frei nutzbar, veränderbar und weitergebbar, auch kommerziell. Das gilt nicht für die MuScriptor-Modellgewichte, die das Plug-in zur Laufzeit lädt (CC BY-NC 4.0, siehe unten).
+The Tonetrace source code is licensed under the **MIT License** (see `LICENSE`): free to use, modify and redistribute, including commercially. This does not apply to the MuScriptor model weights that the plug-in downloads at runtime (CC BY-NC 4.0, see below).
 
-Das VST3 SDK von Steinberg steht unter der MIT-Lizenz und wird beim Bauen aus `external/vst3sdk` eingebunden.
-Die Notenerkennung linkt muscriptor.cpp und ggml (MIT) sowie pffft (FFTPACK-Lizenz); die Modellgewichte (Kyutai/Mirelo) stehen unter CC BY-NC 4.0, werden nicht mitgeliefert, sondern beim ersten Gebrauch geladen und dürfen nur nicht-kommerziell genutzt werden. Details in `THIRD_PARTY_LICENSES.md`.
-Aufbau und Verhalten der Oberfläche folgen NeuralNote (Damien Ronssin, Apache-2.0); es ist kein Code und kein Asset aus NeuralNote übernommen, Tonetrace implementiert alles selbst.
+Steinberg's VST3 SDK is licensed under the MIT License and is included from `external/vst3sdk` at build time.
+Note recognition links muscriptor.cpp and ggml (MIT) as well as pffft (FFTPACK license); the model weights (Kyutai/Mirelo) are licensed under CC BY-NC 4.0, are not bundled but downloaded on first use, and may only be used non-commercially. Details in `THIRD_PARTY_LICENSES.md`.
+The layout and behavior of the UI follow NeuralNote (Damien Ronssin, Apache-2.0); no code or assets were taken from NeuralNote, Tonetrace implements everything itself.
 VST is a registered trademark of Steinberg Media Technologies GmbH.
